@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,10 +16,10 @@ import {
   Landmark,
   Leaf,
   Plus,
-  Users,
 } from "lucide-react";
-import { useStore } from "../store";
+import { useWorkspace, useWorkspaceActions } from "../store";
 import { formatDate, formatTime, offsetDate, todayISO } from "../data/demo";
+import { dashboardGreeting } from "../data/dates";
 import {
   Avatar,
   Badge,
@@ -31,8 +32,18 @@ import {
 import { MiniCalendar } from "../components/Calendar";
 import { actionHighlight, activeLimit, PLANS, profileFields } from "../domain";
 import { ActionStatus } from "../components/ActionStatus";
+import { formatNumber } from "../i18n/format";
 export function Dashboard() {
-  const { data, account, update } = useStore();
+  const { t } = useTranslation("dashboard");
+  const data = useWorkspace(
+    "cases",
+    "tasks",
+    "profile",
+    "activity",
+    "members",
+    "plan",
+  );
+  const { update } = useWorkspaceActions();
   const [period, setPeriod] = useState("Today");
   const today = todayISO();
   const active = data.cases.filter((c) =>
@@ -52,66 +63,55 @@ export function Dashboard() {
     `${a.hearing}${a.time}`.localeCompare(`${b.hearing}${b.time}`),
   );
   const pending = data.tasks.filter((t) => !t.done);
-  const personal = account === "personal";
   const stats = [
     {
       label: "Active cases",
       value: active.length,
       icon: BriefcaseBusiness,
-      detail: `Across ${new Set(active.map((c) => c.court)).size} courts`,
+      detail: t("Across {{total}} courts", {
+        total: formatNumber(new Set(active.map((c) => c.court)).size),
+      }),
       highlight: "Your practice, organized",
       path: "/cases",
     },
     {
-      label: personal ? "Upcoming hearings" : "Today’s hearings",
-      value: personal ? upcoming.length : todays.length,
+      label: "Today’s hearings",
+      value: todays.length,
       icon: CalendarCheck2,
-      detail: personal ? "In the next 7 days" : "All set for your day",
-      highlight: personal
-        ? "Plan ahead"
-        : todays.length
-          ? `Next at ${formatTime(todays[0].time)}`
-          : "Your calendar is clear",
+      detail: "All set for your day",
+      highlight: todays.length
+        ? t("Next at {{time}}", { time: formatTime(todays[0].time) })
+        : "Your calendar is clear",
       path: "/calendar",
     },
     {
-      label: personal ? "Pending reminders" : "Upcoming hearings",
-      value: personal
-        ? data.reminders.filter((r) => !r.done).length
-        : upcoming.length,
+      label: "Upcoming hearings",
+      value: upcoming.length,
       icon: CalendarDays,
-      detail: personal
-        ? "Keep the little things in view"
-        : "In the next 7 days",
+      detail: "In the next 7 days",
       highlight: "Stay one step ahead",
-      path: personal ? "/reminders" : "/calendar",
+      path: "/calendar",
     },
     {
-      label: personal ? "Shared cases" : "Pending tasks",
-      value: personal
-        ? data.cases.filter((c) => c.shared).length
-        : pending.length,
-      icon: personal ? Users : CheckSquare,
-      detail: personal
-        ? "With people you trust"
-        : `${pending.filter((t) => t.due <= today).length} need your attention`,
-      highlight: personal
-        ? "Better, together"
-        : "A little focus goes a long way",
-      path: personal ? "/shared" : "/tasks",
+      label: "Pending tasks",
+      value: pending.length,
+      icon: CheckSquare,
+      detail: t("{{total}} need your attention", {
+        total: formatNumber(pending.filter((task) => task.due <= today).length),
+      }),
+      highlight: "A little focus goes a long way",
+      path: "/tasks",
     },
   ];
   return (
     <>
       <PageHeader
         className="dashboard-header"
-        eyebrow="YOUR DAY, AT A GLANCE"
-        title={`Good ${new Date().getHours() < 12 ? "morning" : "afternoon"}, ${data.profile.name.split(" ")[0]}.`}
-        description={
-          personal
-            ? "A clear view of your cases. Peace of mind for what’s next."
-            : "Here’s what’s happening in your practice today."
-        }
+        eyebrow={t("YOUR DAY, AT A GLANCE")}
+        title={t(dashboardGreeting(new Date()), {
+          name: data.profile.name.split(" ")[0],
+        })}
+        description={t("Here’s what’s happening in your practice today.")}
         actions={
           <>
             <div className="greeting-date">
@@ -126,15 +126,15 @@ export function Dashboard() {
             <div className="greeting-actions">
               <Link className="button secondary" to="/reminders?new=1">
                 <Bell size={14} />
-                Set reminder
+                {t("Set reminder")}
               </Link>
               <Link
                 className="button primary"
                 to="/cases/new"
-                aria-label="Add new case"
+                aria-label={t("Add new case")}
               >
                 <Plus size={15} />
-                Add new case
+                {t("Add new case")}
               </Link>
             </div>
           </>
@@ -145,13 +145,13 @@ export function Dashboard() {
           ({ label, value, icon: Icon, detail, highlight, path }, i) => (
             <Link key={label} to={path} className="panel stat-card">
               <div className="stat-top">
-                <span className="stat-label">{label}</span>
+                <span className="stat-label">{t(label)}</span>
                 <span className={`stat-icon ${i % 2 ? "gold" : ""}`}>
                   <Icon size={17} />
                 </span>
               </div>
               <div className="stat-number">
-                {String(value).padStart(2, "0")}
+                {formatNumber(value, { minimumIntegerDigits: 2 })}
               </div>
               <div
                 style={{
@@ -161,10 +161,10 @@ export function Dashboard() {
                   marginBottom: 12,
                 }}
               >
-                {detail}
+                {t(detail)}
               </div>
               <div className="stat-bottom">
-                <span className="highlight">{highlight}</span>
+                <span className="highlight">{t(highlight)}</span>
                 <ArrowRight size={12} />
               </div>
             </Link>
@@ -174,9 +174,11 @@ export function Dashboard() {
       <div className="dashboard-grid">
         <div className="dashboard-left">
           <Panel
-            title="Upcoming hearings"
-            meta={<span className="count">{hearings.length}</span>}
-            action={<TextLink to="/calendar">View all</TextLink>}
+            title={t("Upcoming hearings")}
+            meta={
+              <span className="count">{formatNumber(hearings.length)}</span>
+            }
+            action={<TextLink to="/calendar">{t("View all")}</TextLink>}
           >
             <div className="hearing-toolbar">
               <div className="segmented">
@@ -186,7 +188,7 @@ export function Dashboard() {
                     onClick={() => setPeriod(p)}
                     className={period === p ? "active" : ""}
                   >
-                    {p}
+                    {t(p)}
                   </button>
                 ))}
               </div>
@@ -224,7 +226,7 @@ export function Dashboard() {
                       <h3>
                         {c.party}{" "}
                         <span className="muted" style={{ fontWeight: 400 }}>
-                          vs.
+                          {t("vs.")}
                         </span>{" "}
                         {c.opposite}
                       </h3>
@@ -239,30 +241,33 @@ export function Dashboard() {
                 ))
               ) : (
                 <EmptyState
-                  title="A clear calendar"
-                  description="No hearings in this period. Your next dates will appear here."
+                  title={t("A clear calendar")}
+                  description={t(
+                    "No hearings in this period. Your next dates will appear here.",
+                  )}
                 />
               )}
             </div>
             <div className="hearing-footer">
               <span>
-                <Clock3 size={10} /> &nbsp;All times in Bangladesh Standard Time
+                <Clock3 size={10} /> &nbsp;
+                {t("All times in Bangladesh Standard Time")}
               </span>
-              <TextLink to="/calendar">Open calendar</TextLink>
+              <TextLink to="/calendar">{t("Open calendar")}</TextLink>
             </div>
           </Panel>
           <Panel
-            title="Recently updated cases"
-            action={<TextLink to="/cases">All cases</TextLink>}
+            title={t("Recently updated cases")}
+            action={<TextLink to="/cases">{t("All cases")}</TextLink>}
           >
             <div className="table-wrap">
               <table className="compact-table themed-table">
                 <thead>
                   <tr>
-                    <th>CASE & PARTIES</th>
-                    <th className="court-cell">CASE TYPE</th>
-                    <th>NEXT HEARING</th>
-                    <th>STATUS</th>
+                    <th>{t("CASE & PARTIES")}</th>
+                    <th className="court-cell">{t("CASE TYPE")}</th>
+                    <th>{t("NEXT HEARING")}</th>
+                    <th>{t("STATUS")}</th>
                     <th />
                   </tr>
                 </thead>
@@ -275,7 +280,7 @@ export function Dashboard() {
                         </Link>
                         <span className="subtext">{c.party}</span>
                       </td>
-                      <td className="court-cell">{c.type}</td>
+                      <td className="court-cell">{t(c.type)}</td>
                       <td>
                         <span className="cell-date">
                           <CalendarDays size={11} />
@@ -292,7 +297,9 @@ export function Dashboard() {
                       <td>
                         <Link
                           to={`/cases/${c.id}`}
-                          aria-label={`Open ${c.number}`}
+                          aria-label={t("Open {{number}}", {
+                            number: c.number,
+                          })}
                         >
                           <ChevronRight size={13} />
                         </Link>
@@ -331,24 +338,30 @@ export function Dashboard() {
             </div>
             {!data.cases.length && (
               <EmptyState
-                title="Your first case starts here"
-                description="Add a case to keep its dates, documents, and updates together."
+                title={t("Your first case starts here")}
+                description={t(
+                  "Add a case to keep its dates, documents, and updates together.",
+                )}
                 action={
                   <Link to="/cases/new" className="button primary">
-                    Add your first case
+                    {t("Add your first case")}
                   </Link>
                 }
               />
             )}
             <div className="table-footer">
-              <span>Every detail, right where you left it.</span>
-              <span>{data.cases.length} total cases</span>
+              <span>{t("Every detail, right where you left it.")}</span>
+              <span>
+                {t("{{total}} total cases", {
+                  total: formatNumber(data.cases.length),
+                })}
+              </span>
             </div>
           </Panel>
           <div className="bottom-grid" style={{ marginTop: 0 }}>
             <Panel
-              title="Recent activity"
-              action={<span className="badge">Workspace</span>}
+              title={t("Recent activity")}
+              action={<span className="badge">{t("Workspace")}</span>}
             >
               <div style={{ paddingBottom: 9 }}>
                 {data.activity.slice(0, 3).map((a, i) => (
@@ -364,7 +377,7 @@ export function Dashboard() {
                       <p>{a.text}</p>
                       <small>
                         {formatDate(a.date, { day: "numeric", month: "short" })}{" "}
-                        · Demo activity
+                        {t("\u00B7 Demo activity")}
                       </small>
                     </div>
                   </div>
@@ -372,9 +385,9 @@ export function Dashboard() {
               </div>
             </Panel>
             <Panel
-              title={personal ? "Your people" : "Team at a glance"}
+              title={t("Team at a glance")}
               action={
-                <Link to="/team" aria-label="View team">
+                <Link to="/team" aria-label={t("View team")}>
                   <ArrowRight size={14} />
                 </Link>
               }
@@ -388,16 +401,17 @@ export function Dashboard() {
                       <div>
                         <strong>{m.name}</strong>
                         <br />
-                        <small>{m.role}</small>
+                        <small>{t(m.role)}</small>
                       </div>
                       <span style={{ fontSize: 9, color: "#7b8d6c" }}>
-                        {
-                          data.cases.filter(
-                            (c) =>
-                              c.advocate === m.name && c.status === "Active",
-                          ).length
-                        }{" "}
-                        cases
+                        {t("{{total}} cases", {
+                          total: formatNumber(
+                            data.cases.filter(
+                              (c) =>
+                                c.advocate === m.name && c.status === "Active",
+                            ).length,
+                          ),
+                        })}
                       </span>
                     </div>
                   ))}
@@ -406,127 +420,90 @@ export function Dashboard() {
           </div>
         </div>
         <div className="dashboard-right">
-          {account === "advocate" &&
-            ["Free", "Starter"].includes(data.plan) && (
-              <Panel title="A little more room to grow">
-                <div className="panel-body">
-                  <p style={{ fontSize: 12 }}>
-                    Complete your profile to qualify for{" "}
-                    {data.plan === "Free" ? 3 : 50} active cases after
-                    validation.
-                  </p>
-                  <div className="progress-track">
-                    <div
-                      className="progress-fill"
-                      style={{
-                        width: `${profileFields(data.profile).filter(Boolean).length * 20}%`,
-                      }}
-                    />
-                  </div>
-                  <p style={{ fontSize: 11, marginBottom: 14 }}>
-                    {profileFields(data.profile).filter(Boolean).length} of 5
-                    fields provided · Current limit:{" "}
-                    {activeLimit(
-                      PLANS.advocate.find((p) => p.name === data.plan)!,
-                      data.profile,
-                    )}
-                  </p>
-                  <TextLink to="/profile">Review missing fields</TextLink>
+          {["Free", "Starter"].includes(data.plan) && (
+            <Panel title={t("A little more room to grow")}>
+              <div className="panel-body">
+                <p style={{ fontSize: 12 }}>
+                  {t(
+                    "Complete your profile to qualify for {{total}} active cases after validation.",
+                    { total: formatNumber(data.plan === "Free" ? 3 : 50) },
+                  )}
+                </p>
+                <div className="progress-track">
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${profileFields(data.profile).filter(Boolean).length * 20}%`,
+                    }}
+                  />
                 </div>
-              </Panel>
-            )}
+                <p style={{ fontSize: 11, marginBottom: 14 }}>
+                  {t(
+                    "{{provided}} of 5 fields provided · Current limit: {{limit}}",
+                    {
+                      provided: formatNumber(
+                        profileFields(data.profile).filter(Boolean).length,
+                      ),
+                      limit: formatNumber(
+                        activeLimit(
+                          PLANS.advocate.find((p) => p.name === data.plan)!,
+                          data.profile,
+                        ),
+                      ),
+                    },
+                  )}
+                </p>
+                <TextLink to="/profile">{t("Review missing fields")}</TextLink>
+              </div>
+            </Panel>
+          )}
           <MiniCalendar />
           <Panel
-            title={personal ? "Your reminders" : "Pending tasks"}
-            meta={
-              <span className="count">
-                {personal
-                  ? data.reminders.filter((r) => !r.done).length
-                  : pending.length}
-              </span>
-            }
-            action={
-              <TextLink to={personal ? "/reminders" : "/tasks"}>
-                View all
-              </TextLink>
-            }
+            title={t("Pending tasks")}
+            meta={<span className="count">{formatNumber(pending.length)}</span>}
+            action={<TextLink to="/tasks">{t("View all")}</TextLink>}
           >
             <div className="task-list">
-              {personal
-                ? data.reminders.slice(0, 3).map((r) => (
-                    <div
-                      className="task-item record-card"
-                      key={r.id}
-                      data-tone={actionHighlight(r.done, r.date, today).tone}
-                    >
-                      <CheckRow
-                        checked={r.done}
-                        onChange={() =>
-                          update((d) => ({
-                            ...d,
-                            reminders: d.reminders.map((x) =>
-                              x.id === r.id ? { ...x, done: !x.done } : x,
-                            ),
-                          }))
-                        }
-                      >
-                        {r.title}
-                      </CheckRow>
-                      <div className="task-meta">
-                        <span>
-                          {formatDate(r.date, {
+              {data.tasks.slice(0, 3).map((task) => (
+                <div
+                  className="task-item record-card"
+                  key={task.id}
+                  data-tone={actionHighlight(task.done, task.due, today).tone}
+                >
+                  <CheckRow
+                    checked={task.done}
+                    onChange={() =>
+                      update((d) => ({
+                        ...d,
+                        tasks: d.tasks.map((x) =>
+                          x.id === task.id ? { ...x, done: !x.done } : x,
+                        ),
+                      }))
+                    }
+                  >
+                    {task.title}
+                  </CheckRow>
+                  <div className="task-meta">
+                    <span>
+                      {task.due === today
+                        ? t("Due today")
+                        : formatDate(task.due, {
                             day: "numeric",
                             month: "short",
-                          })}{" "}
-                          · {formatTime(r.time)}
-                        </span>
-                        <ActionStatus done={r.done} due={r.date} />
-                      </div>
-                    </div>
-                  ))
-                : data.tasks.slice(0, 3).map((t) => (
-                    <div
-                      className="task-item record-card"
-                      key={t.id}
-                      data-tone={actionHighlight(t.done, t.due, today).tone}
-                    >
-                      <CheckRow
-                        checked={t.done}
-                        onChange={() =>
-                          update((d) => ({
-                            ...d,
-                            tasks: d.tasks.map((x) =>
-                              x.id === t.id ? { ...x, done: !x.done } : x,
-                            ),
-                          }))
-                        }
-                      >
-                        {t.title}
-                      </CheckRow>
-                      <div className="task-meta">
-                        <span>
-                          {t.due === today
-                            ? "Due today"
-                            : formatDate(t.due, {
-                                day: "numeric",
-                                month: "short",
-                              })}
-                        </span>
-                        <span className="record-badges">
-                          <ActionStatus done={t.done} due={t.due} />
-                          <Badge>{t.priority}</Badge>
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                          })}
+                    </span>
+                    <span className="record-badges">
+                      <ActionStatus done={task.done} due={task.due} />
+                      <Badge>{task.priority}</Badge>
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="task-footer">
-              <Link
-                to={personal ? "/reminders?new=1" : "/tasks?new=1"}
-                className="text-link"
-              >
+              <Link to="/tasks?new=1" className="text-link">
                 <Plus size={12} />
-                {personal ? "Add a reminder" : "Create a task"}
+                {t("Create a task")}
               </Link>
             </div>
           </Panel>
@@ -535,26 +512,20 @@ export function Dashboard() {
               className="eyebrow"
               style={{ fontSize: 8, letterSpacing: 1.4 }}
             >
-              A MORE CONNECTED {personal ? "JOURNEY" : "PRACTICE"}
+              {t("A MORE CONNECTED PRACTICE")}
             </div>
-            <h3>
-              {personal
-                ? "Good company. Greater clarity."
-                : "Great work happens together."}
-            </h3>
+            <h3>{t("Great work happens together.")}</h3>
             <p>
-              {personal
-                ? "Keep your family and advocate in the loop, one case at a time."
-                : "Keep your team on the same page. Share a case, assign a task, move forward."}
+              {t(
+                "Keep your team on the same page. Share a case, assign a task, move forward.",
+              )}
             </p>
-            <TextLink to="/team">
-              Meet your {personal ? "people" : "team"}
-            </TextLink>
+            <TextLink to="/team">{t("Meet your team")}</TextLink>
             <Leaf size={65} />
           </div>
           <Link className="button secondary" to="/documents?upload=1">
             <ArrowDownToLine size={14} />
-            Upload a document
+            {t("Upload a document")}
           </Link>
         </div>
       </div>

@@ -1,0 +1,127 @@
+.public-pricing h1 {
+  font-size: 49px;
+  letter-spacing: -2px;
+  font-weight: var(--weight-medium);
+}
+.public-pricing .section-intro {
+  margin-bottom: var(--space-10);
+}
+.public-pricing > .faq {
+  max-width: 800px;
+  margin: 0 auto;
+}
+@media (max-width: 800px) {
+  .public-pricing .pricing-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .public-pricing h1 {
+    font-size: 35px;
+  }
+  .public-pricing .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.public-pricing .public-plan-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding-top: 6px;
+}
+.public-plan-grid .plan-card,
+.public-plan-grid .plan-card:not(.recommended) {
+  margin-top: var(--space-5);
+  padding: var(--space-6) 18px var(--space-5);
+}
+.public-plan-grid .plan-card.recommended {
+  margin-top: 0;
+  padding-top: 44px;
+}
+.public-plan-grid .plan-card-heading {
+  min-height: 40px;
+  padding-bottom: 14px;
+  margin-bottom: 17px;
+}
+.public-plan-grid .plan-card h3 {
+  font-size: 17px;
+}
+.public-plan-grid .plan-card-heading > svg {
+  width: 18px;
+  height: 18px;
+}
+.public-plan-grid .plan-card ul {
+  font-size: var(--text-sm);
+  gap: var(--space-3);
+  margin-bottom: 22px;
+}
+.public-plan-grid .plan-card .button {
+  min-height: 44px;
+  font-size: var(--text-sm);
+  padding: 10px var(--space-2);
+  white-space: normal;
+}
+.public-plan-grid .plan-price {
+  font-size: 31px;
+  margin-top: var(--space-5);
+}
+.public-plan-grid .plan-price p {
+  margin-top: 7px;
+  font-size: var(--text-2xs);
+}
+.public-plan-grid .recommended-label {
+  font-size: 8px;
+  padding: 5px 10px;
+}
+.public-plan-grid .plan-ribbon {
+  font-size: 8px;
+  line-height: 18px;
+  top: 12px;
+  right: -29px;
+}
+@media (max-width: 1200px) {
+  .public-pricing .public-plan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .public-plan-grid .plan-card,
+  .public-plan-grid .plan-card:not(.recommended) {
+    margin-top: 0;
+    padding-top: 44px;
+  }
+}
+@media (max-width: 900px) {
+  .public-pricing .public-plan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .public-pricing .public-plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .public-plan-grid .plan-card,
+  .public-plan-grid .plan-card:not(.recommended) {
+    padding: var(--space-6);
+  }
+  .public-plan-grid .plan-card.recommended {
+    padding-top: 44px;
+  }
+  .public-plan-grid .plan-card ul {
+    display: flex;
+    font-size: var(--text-md);
+  }
+  .public-plan-grid .plan-card h3 {
+    font-size: var(--text-3xl);
+  }
+  .public-plan-grid .plan-card .button {
+    font-size: var(--text-md);
+    min-height: 46px;
+  }
+  .public-plan-grid .plan-price {
+    font-size: 34px;
+  }
+}
+.public-pricing > .section-guide {
+  margin-bottom: 30px;
+  text-align: left;
+}

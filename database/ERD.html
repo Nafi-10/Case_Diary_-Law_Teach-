@@ -1,0 +1,3171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case Diary · Database map</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: #20312f;
+        background: #f5f7f5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        padding: 27px 32px 23px;
+        background: #143c36;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .eyebrow {
+        color: #aed5c8;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+      h1 {
+        font-size: 27px;
+        letter-spacing: -0.035em;
+        margin: 0;
+      }
+      header p:last-child {
+        margin: 8px 0 0;
+        color: #cee2da;
+        font-size: 13px;
+      }
+      .stats {
+        display: flex;
+        gap: 25px;
+        flex-shrink: 0;
+      }
+      .stats strong {
+        display: block;
+        font-size: 27px;
+        letter-spacing: -0.04em;
+      }
+      .stats span {
+        display: block;
+        font-size: 11px;
+        color: #cee2da;
+        margin-top: 3px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        padding: 16px 24px;
+        border-bottom: 1px solid #dce5df;
+        background: #fff;
+      }
+      .search {
+        flex: 1;
+        min-width: 190px;
+        max-width: 380px;
+        position: relative;
+      }
+      input {
+        width: 100%;
+        border: 1px solid #d5dfd8;
+        border-radius: 7px;
+        padding: 11px 12px;
+        color: #233e36;
+        font: inherit;
+        font-size: 12px;
+        background: #fafcfb;
+      }
+      input:focus {
+        outline: 2px solid #448c75;
+        outline-offset: 1px;
+      }
+      button {
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        border: 1px solid #d5dfd8;
+        border-radius: 6px;
+        background: #fff;
+        color: #29443b;
+        padding: 10px 12px;
+      }
+      button:hover {
+        background: #edf6f0;
+        border-color: #87ae99;
+      }
+      button:focus-visible {
+        outline: 3px solid #448c75;
+        outline-offset: 2px;
+      }
+      .toolbar .hint {
+        margin-left: auto;
+        color: #65796d;
+        font-size: 11px;
+      }
+      .line-toggle {
+        display: flex;
+        align-items: center;
+        font-size: 11px;
+        gap: 6px;
+        margin-left: 5px;
+      }
+      .line-toggle input {
+        width: 14px;
+        height: 14px;
+        accent-color: #23664e;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 326px;
+        min-height: calc(100vh - 206px);
+      }
+      .canvas {
+        overflow: auto;
+        padding: 19px;
+        background-image: radial-gradient(#cdd9d2 0.7px, transparent 0.7px);
+        background-size: 18px 18px;
+        min-height: 580px;
+        max-height: calc(100vh - 190px);
+      }
+      svg {
+        display: block;
+        background: #f8faf7;
+        border-radius: 12px;
+        border: 1px solid #dce5de;
+      }
+      .domain-panel {
+        fill: #fff;
+        stroke: #d9e4dd;
+      }
+      .domain-title {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+      }
+      .domain-subtitle {
+        font-size: 11px;
+        fill: #6c7f72;
+      }
+      .domain-number {
+        font-size: 12px;
+        font-weight: 700;
+        fill: #83988b;
+      }
+      .node {
+        cursor: pointer;
+        transition: opacity 0.16s;
+      }
+      .node rect.card {
+        fill: white;
+        stroke: #d0ded4;
+        stroke-width: 1.2;
+      }
+      .node:hover rect.card,
+      .node:focus rect.card {
+        stroke: #378765;
+        stroke-width: 2.2;
+      }
+      .node:focus {
+        outline: none;
+      }
+      .node.selected rect.card {
+        stroke: #176643;
+        stroke-width: 2.7;
+        fill: #f1faf2;
+      }
+      .node.neighbor rect.card {
+        stroke: #78a38a;
+        stroke-width: 1.8;
+      }
+      .node.dim {
+        opacity: 0.23;
+      }
+      .node-title {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 11.7px;
+        font-weight: 700;
+        fill: #233a2e;
+      }
+      .node-meta {
+        font-size: 9.5px;
+        fill: #738476;
+      }
+      .node-key {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 9px;
+        fill: #56705e;
+      }
+      .edge {
+        fill: none;
+        stroke: #719a82;
+        stroke-width: 1.2;
+        opacity: 0.16;
+        pointer-events: none;
+      }
+      .edge.focused {
+        stroke: #287853;
+        stroke-width: 2.3;
+        opacity: 0.78;
+      }
+      .edge.hidden {
+        opacity: 0;
+      }
+      aside {
+        background: #fff;
+        border-left: 1px solid #dce5df;
+        padding: 24px 23px;
+        max-height: calc(100vh - 190px);
+        overflow: auto;
+      }
+      aside h2 {
+        margin: 9px 0 12px;
+        font-size: 19px;
+        letter-spacing: -0.025em;
+        overflow-wrap: anywhere;
+      }
+      aside p {
+        font-size: 12px;
+        line-height: 1.7;
+        color: #62766a;
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 4px 8px;
+        color: #3b7357;
+        background: #edf6ed;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .section-label {
+        margin: 23px 0 9px;
+        color: #63786b;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 750;
+      }
+      .key {
+        background: #f4f7f3;
+        border: 1px solid #e2e9e0;
+        padding: 9px 10px;
+        border-radius: 6px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      .relationship {
+        width: 100%;
+        text-align: left;
+        margin: 0 0 6px;
+        padding: 9px 10px;
+        background: #fbfcfa;
+      }
+      .relationship strong {
+        font:
+          600 11px ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .relationship span {
+        display: block;
+        color: #78897b;
+        font-size: 10px;
+        line-height: 1.6;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .columns {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      .columns td {
+        padding: 7px 0;
+        border-bottom: 1px solid #edf1ea;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      .columns td:first-child {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        padding-right: 8px;
+      }
+      .columns td:last-child {
+        color: #7c8d7d;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #697c6d;
+        font-size: 11px;
+        margin: 11px 0;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+      .note {
+        padding: 12px;
+        background: #f6f8f1;
+        border-radius: 7px;
+        font-size: 11px;
+        line-height: 1.7;
+        color: #657555;
+        margin-top: 20px;
+      }
+      footer {
+        padding: 15px 24px;
+        background: #fff;
+        border-top: 1px solid #dce5df;
+        color: #748477;
+        font-size: 11px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      a {
+        color: #2c7452;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+      @media (max-width: 900px) {
+        header {
+          padding: 22px;
+          align-items: flex-start;
+        }
+        .stats {
+          gap: 16px;
+        }
+        .stats strong {
+          font-size: 23px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        main {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          border-left: 0;
+          border-top: 1px solid #dce5df;
+          max-height: none;
+        }
+        .canvas {
+          max-height: 70vh;
+        }
+        .toolbar .hint {
+          display: none;
+        }
+      }
+      @media (max-width: 540px) {
+        header {
+          display: block;
+        }
+        .stats {
+          margin-top: 18px;
+          gap: 29px;
+        }
+        .stats strong {
+          font-size: 21px;
+        }
+        .toolbar {
+          padding: 14px;
+        }
+        .search {
+          max-width: none;
+          flex-basis: 100%;
+        }
+        .line-toggle {
+          margin-left: 0;
+        }
+      }
+      @media print {
+        header {
+          color: #143c36;
+          background: #fff;
+        }
+        header p:last-child,
+        .eyebrow,
+        .stats span {
+          color: #54715f;
+        }
+        .toolbar,
+        aside,
+        footer {
+          display: none;
+        }
+        main {
+          display: block;
+        }
+        .canvas {
+          max-height: none;
+          overflow: visible;
+          background: #fff;
+          padding: 0;
+        }
+        svg {
+          width: 100% !important;
+          height: auto !important;
+        }
+        .node.dim {
+          opacity: 1;
+        }
+        .edge {
+          opacity: 0.12;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="eyebrow">Case Diary / Data architecture</p>
+        <h1>One workspace. Connected records.</h1>
+        <p>
+          Advocate chambers, casework and operations. Updated 1 December 2026:
+          historical records retained; subscription seats include the owner.
+        </p>
+      </div>
+      <div class="stats">
+        <div><strong>35</strong><span>tables</span></div>
+        <div><strong>67</strong><span>foreign keys</span></div>
+        <div><strong>3</strong><span>domains</span></div>
+      </div>
+    </header>
+    <div class="toolbar">
+      <div class="search">
+        <label class="sr-only" for="search">Find a table</label
+        ><input
+          id="search"
+          type="search"
+          placeholder="Find a table, e.g. documents"
+          autocomplete="off"
+          list="table-names"
+        /><datalist id="table-names"></datalist>
+      </div>
+      <button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button
+      ><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button
+      ><button id="fit">Fit</button><button id="reset">Overview</button>
+      <label class="line-toggle"
+        ><input id="all-lines" type="checkbox" checked /> All
+        relationships</label
+      >
+      <span class="hint">Select a table to trace its foreign keys</span>
+    </div>
+    <main>
+      <section
+        class="canvas"
+        aria-label="Interactive database relationship diagram"
+      >
+        <svg
+          id="diagram"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1350 1010"
+          aria-label="35 database tables organized by domain"
+        ></svg>
+      </section>
+      <aside id="detail" aria-label="Selected table details"></aside>
+    </main>
+    <footer>
+      <span
+        >PostgreSQL 17+ · app schema · Composite tenant keys · Forced row-level
+        security</span
+      ><span
+        >Offline file · <a href="ERD.md">Data dictionary</a> ·
+        <a href="ERD.mmd">Complete Mermaid source</a> ·
+        <a href="README.md">Deployment guide</a></span
+      >
+    </footer>
+    <div id="announcement" class="sr-only" aria-live="polite"></div>
+    <script id="schema-registry" type="application/json">
+      {
+        "tables": [
+          {
+            "name": "users",
+            "domain": 0,
+            "primary": ["id"],
+            "comment": "Global application identities mapped to an external authentication subject. Passwords and provider secrets are never stored here.",
+            "columns": [
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "auth_provider",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "auth_subject",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "email_verified_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "display_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "phone",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "locale",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "user_preferences",
+            "domain": 0,
+            "primary": ["user_id"],
+            "comment": "Private per-user timezone and notification preferences, independent of workspace membership.",
+            "columns": [
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "timezone",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "notification_preferences",
+                "type": "jsonb",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "advocate_profiles",
+            "domain": 0,
+            "primary": ["user_id"],
+            "comment": "Advocate enrollment profile. Verification and bonus eligibility are service-controlled decisions, not self-assertions.",
+            "columns": [
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "enrollment",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "association",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "location",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "verification",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "bonus_eligible",
+                "type": "boolean",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "profile_assets",
+            "domain": 0,
+            "primary": ["id"],
+            "comment": "Private profile image and enrollment evidence objects; object keys are not public URLs, and unscanned objects remain quarantined.",
+            "columns": [
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "kind",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "object_key",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "mime",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "size_bytes",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "sha256",
+                "type": "bytea",
+                "nullable": false
+              },
+              {
+                "name": "scan_status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "workspaces",
+            "domain": 0,
+            "primary": ["id"],
+            "comment": "Advocate tenants are the active product. Migration 0007 preserves retired personal tenants for administrator recovery and excludes them from runtime access. Kind is immutable.",
+            "columns": [
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "kind",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "timezone",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "deleted_at",
+                "type": "timestamptz",
+                "nullable": true
+              }
+            ]
+          },
+          {
+            "name": "workspace_memberships",
+            "domain": 0,
+            "primary": ["workspace_id", "user_id"],
+            "comment": "User roles and all-case/assigned-case scope within one tenant. Owner count and membership quotas are transactional workflow invariants.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "role",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "case_scope",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "invitations",
+            "domain": 0,
+            "primary": ["workspace_id", "id"],
+            "comment": "One-time workspace invitations with only a SHA-256 token digest persisted. Revoke an expired pending invitation before replacing it.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "role",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "case_scope",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "token_hash",
+                "type": "bytea",
+                "nullable": false
+              },
+              {
+                "name": "expires_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "accepted_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "revoked_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "invited_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "courts",
+            "domain": 0,
+            "primary": ["id"],
+            "comment": "Curated global court directory. No unverified court records are seeded by migrations.",
+            "columns": [
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "code",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "district",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "active",
+                "type": "boolean",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "court_translations",
+            "domain": 0,
+            "primary": ["court_id", "locale"],
+            "comment": "English and Bangla display names for the curated court directory.",
+            "columns": [
+              {
+                "name": "court_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "locale",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "text",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "parties",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Workspace-owned people and organizations. Case-party snapshots preserve the case record when directory names change.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "display_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "kind",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "deleted_at",
+                "type": "timestamptz",
+                "nullable": true
+              }
+            ]
+          },
+          {
+            "name": "party_contacts",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Private tenant contact details. An external case grant does not disclose the party address book.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "party_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "kind",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "value",
+                "type": "text",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "cases",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "One owning tenant per case. Raw case numbers are preserved and deliberately have no assumed global or court-level uniqueness.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_number",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "normalized_case_number",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "court_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "case_type",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "filing_date",
+                "type": "date",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "title",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "deleted_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "version",
+                "type": "bigint",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "case_parties",
+            "domain": 1,
+            "primary": ["workspace_id", "case_id", "party_id", "role"],
+            "comment": "Tenant-safe case participants with case-specific role labels and a retained display-name snapshot.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "party_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "role",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "name_snapshot",
+                "type": "text",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "case_assignments",
+            "domain": 1,
+            "primary": ["workspace_id", "case_id", "user_id"],
+            "comment": "Per-case assignments to members of the owning workspace; role and assignment access must both permit an operation.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "access_level",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "assigned_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "invitation_cases",
+            "domain": 1,
+            "primary": ["workspace_id", "invitation_id", "case_id"],
+            "comment": "Same-tenant cases requested by an assigned-scope invitation, converted into assignments on acceptance.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "invitation_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "case_access_grants",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Explicit cross-workspace sharing to a particular recipient membership. Expiry, revocation, classification and download rights are checked separately.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "grantee_workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "grantee_user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "permission",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "can_download",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "name": "expires_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "revoked_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "granted_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "hearings",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Scheduled and historical hearings, with a local court date/time and explicit timezone. Next hearing is derived from scheduled records.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "hearing_date",
+                "type": "date",
+                "nullable": false
+              },
+              {
+                "name": "hearing_time",
+                "type": "time",
+                "nullable": true
+              },
+              {
+                "name": "timezone",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "proceeding",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "outcome",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "version",
+                "type": "bigint",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "case_notes",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Versioned case narrative. Internal is the safe default and remains hidden from external case grantees.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "body",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "visibility",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "version",
+                "type": "bigint",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "case_status_events",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Append-only status transition history written by checked workflows; null prior status records initial creation.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "from_status",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "to_status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "actor_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "occurred_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "tasks",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Workspace or case-linked work items, optionally assigned to a member of the same tenant.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "assignee_user_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "title",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "description",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "priority",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "due_date",
+                "type": "date",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "version",
+                "type": "bigint",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "reminders",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Member-owned reminders stored as absolute instants; delivery attempts are separate records.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "title",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "scheduled_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "documents",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Logical document and access classification; immutable upload versions hold the private object references.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "title",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "category",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "visibility",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "deleted_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "version",
+                "type": "bigint",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "document_versions",
+            "domain": 1,
+            "primary": ["workspace_id", "id"],
+            "comment": "Immutable file metadata with SHA-256 integrity, a 10 MiB ceiling and quarantine status. Clean status alone does not authorize a download.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "document_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "version_number",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "object_key",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "size_bytes",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "mime",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "sha256",
+                "type": "bytea",
+                "nullable": false
+              },
+              {
+                "name": "scan_status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "uploaded_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "plans",
+            "domain": 2,
+            "primary": ["id"],
+            "comment": "Five active Advocate plans. Five inactive personal plans remain for historical purchases. Only Advocate plans may be created.",
+            "columns": [
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "code",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "kind",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "active",
+                "type": "boolean",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "plan_versions",
+            "domain": 2,
+            "primary": ["id"],
+            "comment": "Immutable commercial terms. Pro v2: BDT1499/month,5 staff seats,500 active cases; Max v2: BDT2499/month,10 seats,2000 cases. Historical purchases retain their version.",
+            "columns": [
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "plan_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "version",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "currency",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "price_minor",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "active_case_limit",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "member_limit",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "bonus_case_limit",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "workspace_entitlements",
+            "domain": 2,
+            "primary": ["workspace_id"],
+            "comment": "Service-controlled effective workspace quotas. Triggers serialize capacity changes by writing the parent workspace row.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "plan_version_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "active_case_limit",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "member_limit",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "subscriptions",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Tenant subscription history with at most one non-cancelled subscription and provider-scoped external identifiers.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "plan_version_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "provider",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "provider_subscription_id",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "current_period_start",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "current_period_end",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "invoices",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Workspace-scoped invoice records with integer money and tenant-safe subscription links.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "subscription_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "number",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "amount_minor",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "currency",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "issued_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "due_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "paid_at",
+                "type": "timestamptz",
+                "nullable": true
+              }
+            ]
+          },
+          {
+            "name": "payment_events",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Verified payment callback inbox with provider-level idempotency. Payload must exclude card data and provider secrets.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "provider",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "provider_event_id",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "event_type",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "payload",
+                "type": "jsonb",
+                "nullable": false
+              },
+              {
+                "name": "received_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "processed_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "notification_deliveries",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Delivery records currently target workspace members. External client contacts and consent for client-only case updates require a future migration and provider integration.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "user_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "reminder_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "channel",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "payload",
+                "type": "jsonb",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "attempt_count",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "next_attempt_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "sent_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "dedupe_key",
+                "type": "text",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "outbox_events",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Transactional event outbox. Workers claim due rows with SKIP LOCKED and perform idempotent external delivery after commit.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "aggregate_type",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "aggregate_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "event_type",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "payload",
+                "type": "jsonb",
+                "nullable": false
+              },
+              {
+                "name": "dedupe_key",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "attempt_count",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "available_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "locked_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "processed_at",
+                "type": "timestamptz",
+                "nullable": true
+              }
+            ]
+          },
+          {
+            "name": "audit_events",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Append-only tenant audit trail. Polymorphic entity references deliberately survive entity removal; metadata contains selected facts, not document bodies or secrets.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "actor_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "action",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "entity_table",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "entity_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "metadata",
+                "type": "jsonb",
+                "nullable": false
+              },
+              {
+                "name": "occurred_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "retention_policies",
+            "domain": 2,
+            "primary": ["workspace_id", "resource_type"],
+            "comment": "Explicit tenant lifecycle settings. No statutory retention periods are assumed or seeded; null retention_days means no automatic time-based deletion.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "resource_type",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "retention_days",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "grace_days",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamptz",
+                "nullable": false
+              }
+            ]
+          },
+          {
+            "name": "legal_holds",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Deletion holds on one case or an entire workspace when case_id is null. Release identity and time remain recorded.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "reason",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "placed_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "placed_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "released_at",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "released_by",
+                "type": "uuid",
+                "nullable": true
+              }
+            ]
+          },
+          {
+            "name": "deletion_requests",
+            "domain": 2,
+            "primary": ["workspace_id", "id"],
+            "comment": "Reviewable deletion workflow for a case or a workspace. A request is not permission to bypass retention or an active hold.",
+            "columns": [
+              {
+                "name": "workspace_id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "case_id",
+                "type": "uuid",
+                "nullable": true
+              },
+              {
+                "name": "requested_by",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "reason",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "requested_at",
+                "type": "timestamptz",
+                "nullable": false
+              },
+              {
+                "name": "eligible_after",
+                "type": "timestamptz",
+                "nullable": true
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamptz",
+                "nullable": true
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "child": "user_preferences",
+            "local": ["user_id"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "advocate_profiles",
+            "local": ["user_id"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "profile_assets",
+            "local": ["user_id"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "workspaces",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "workspace_memberships",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "workspace_memberships",
+            "local": ["user_id"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "invitations",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "invitations",
+            "local": ["invited_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "court_translations",
+            "local": ["court_id"],
+            "parent": "courts",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "parties",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "parties",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "party_contacts",
+            "local": ["workspace_id", "party_id"],
+            "parent": "parties",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "party_contacts",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "cases",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "cases",
+            "local": ["court_id"],
+            "parent": "courts",
+            "remote": ["id"],
+            "optional": true
+          },
+          {
+            "child": "cases",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "case_parties",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_parties",
+            "local": ["workspace_id", "party_id"],
+            "parent": "parties",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_assignments",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_assignments",
+            "local": ["workspace_id", "user_id"],
+            "parent": "workspace_memberships",
+            "remote": ["workspace_id", "user_id"],
+            "optional": false
+          },
+          {
+            "child": "case_assignments",
+            "local": ["assigned_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "invitation_cases",
+            "local": ["workspace_id", "invitation_id"],
+            "parent": "invitations",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "invitation_cases",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_access_grants",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_access_grants",
+            "local": ["grantee_workspace_id", "grantee_user_id"],
+            "parent": "workspace_memberships",
+            "remote": ["workspace_id", "user_id"],
+            "optional": false
+          },
+          {
+            "child": "case_access_grants",
+            "local": ["granted_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "hearings",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "hearings",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "case_notes",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_notes",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "case_status_events",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "case_status_events",
+            "local": ["actor_id"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": true
+          },
+          {
+            "child": "tasks",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "tasks",
+            "local": ["workspace_id", "assignee_user_id"],
+            "parent": "workspace_memberships",
+            "remote": ["workspace_id", "user_id"],
+            "optional": true
+          },
+          {
+            "child": "tasks",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "tasks",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "reminders",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "reminders",
+            "local": ["workspace_id", "user_id"],
+            "parent": "workspace_memberships",
+            "remote": ["workspace_id", "user_id"],
+            "optional": false
+          },
+          {
+            "child": "reminders",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "reminders",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "documents",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "documents",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "documents",
+            "local": ["created_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "document_versions",
+            "local": ["workspace_id", "document_id"],
+            "parent": "documents",
+            "remote": ["workspace_id", "id"],
+            "optional": false
+          },
+          {
+            "child": "document_versions",
+            "local": ["uploaded_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "plan_versions",
+            "local": ["plan_id"],
+            "parent": "plans",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "workspace_entitlements",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "workspace_entitlements",
+            "local": ["plan_version_id"],
+            "parent": "plan_versions",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "subscriptions",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "subscriptions",
+            "local": ["plan_version_id"],
+            "parent": "plan_versions",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "invoices",
+            "local": ["workspace_id", "subscription_id"],
+            "parent": "subscriptions",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "invoices",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "payment_events",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "notification_deliveries",
+            "local": ["workspace_id", "user_id"],
+            "parent": "workspace_memberships",
+            "remote": ["workspace_id", "user_id"],
+            "optional": false
+          },
+          {
+            "child": "notification_deliveries",
+            "local": ["workspace_id", "reminder_id"],
+            "parent": "reminders",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "notification_deliveries",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "outbox_events",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "audit_events",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "audit_events",
+            "local": ["actor_id"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": true
+          },
+          {
+            "child": "retention_policies",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "legal_holds",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "legal_holds",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "legal_holds",
+            "local": ["placed_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "legal_holds",
+            "local": ["released_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": true
+          },
+          {
+            "child": "deletion_requests",
+            "local": ["workspace_id", "case_id"],
+            "parent": "cases",
+            "remote": ["workspace_id", "id"],
+            "optional": true
+          },
+          {
+            "child": "deletion_requests",
+            "local": ["workspace_id"],
+            "parent": "workspaces",
+            "remote": ["id"],
+            "optional": false
+          },
+          {
+            "child": "deletion_requests",
+            "local": ["requested_by"],
+            "parent": "users",
+            "remote": ["id"],
+            "optional": false
+          }
+        ],
+        "updated": "2026-12-01",
+        "scope": "Advocate-only product; historical personal records retained. Owner-inclusive staff seats; external client notification contacts are a future addition."
+      }
+    </script>
+    <script>
+      (() => {
+        "use strict";
+        const registry = JSON.parse(
+          document.getElementById("schema-registry").textContent,
+        );
+        const svg = document.getElementById("diagram");
+        const detail = document.getElementById("detail");
+        const canvas = document.querySelector(".canvas");
+        const search = document.getElementById("search");
+        const allLines = document.getElementById("all-lines");
+        const tableByName = new Map(
+          registry.tables.map((table) => [table.name, table]),
+        );
+        const domains = [
+          {
+            name: "Identity",
+            subtitle: "People, workspaces & reference data",
+            color: "#6188b1",
+            count: 9,
+          },
+          {
+            name: "Casework",
+            subtitle: "Cases, collaboration & evidence",
+            color: "#44866c",
+            count: 14,
+          },
+          {
+            name: "Operations",
+            subtitle: "Billing, delivery & lifecycle",
+            color: "#a58c58",
+            count: 12,
+          },
+        ];
+        const positions = new Map();
+        const nodeElements = new Map();
+        const edgeElements = [];
+        let selected = null;
+        let scale = 1;
+        function element(name, attributes = {}, text) {
+          const result = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            name,
+          );
+          for (const [key, value] of Object.entries(attributes))
+            result.setAttribute(key, value);
+          if (text !== undefined) result.textContent = text;
+          return result;
+        }
+        function html(name, className, text) {
+          const result = document.createElement(name);
+          if (className) result.className = className;
+          if (text !== undefined) result.textContent = text;
+          return result;
+        }
+        const defs = element("defs");
+        const marker = element("marker", {
+          id: "arrow",
+          viewBox: "0 0 10 10",
+          refX: "9",
+          refY: "5",
+          markerWidth: "6",
+          markerHeight: "6",
+          orient: "auto-start-reverse",
+        });
+        marker.append(
+          element("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#287853" }),
+        );
+        defs.append(marker);
+        svg.append(defs);
+        domains.forEach((domain, domainIndex) => {
+          const x = 24 + domainIndex * 442;
+          svg.append(
+            element("rect", {
+              x,
+              y: 24,
+              width: 418,
+              height: 960,
+              rx: 13,
+              class: "domain-panel",
+            }),
+          );
+          svg.append(
+            element("rect", {
+              x: x + 20,
+              y: 46,
+              width: 5,
+              height: 25,
+              rx: 2,
+              fill: domain.color,
+            }),
+          );
+          svg.append(
+            element(
+              "text",
+              { x: x + 37, y: 63, class: "domain-title", fill: "#294437" },
+              domain.name,
+            ),
+          );
+          svg.append(
+            element(
+              "text",
+              { x: x + 20, y: 88, class: "domain-subtitle" },
+              domain.subtitle,
+            ),
+          );
+          svg.append(
+            element(
+              "text",
+              {
+                x: x + 383,
+                y: 62,
+                class: "domain-number",
+                "text-anchor": "end",
+              },
+              String(domain.count).padStart(2, "0"),
+            ),
+          );
+          registry.tables
+            .filter((table) => table.domain === domainIndex)
+            .forEach((table, index) => {
+              positions.set(table.name, {
+                x: x + 17 + (index % 2) * 195,
+                y: 122 + Math.floor(index / 2) * 119,
+                width: 189,
+                height: 77,
+                color: domain.color,
+              });
+            });
+        });
+        const edgesGroup = element("g", { "aria-hidden": "true" });
+        svg.append(edgesGroup);
+        registry.relationships.forEach((relationship, index) => {
+          const parent = positions.get(relationship.parent);
+          const child = positions.get(relationship.child);
+          let start, end, path;
+          if (parent.x === child.x) {
+            const down = child.y > parent.y;
+            start = {
+              x: child.x + child.width * 0.55,
+              y: child.y + (down ? 0 : child.height),
+            };
+            end = {
+              x: parent.x + parent.width * 0.55,
+              y: parent.y + (down ? parent.height : 0),
+            };
+            const offset = (index % 4) * 12 + 30;
+            path = `M ${start.x} ${start.y} C ${start.x + offset} ${(start.y + end.y) / 2}, ${end.x + offset} ${(start.y + end.y) / 2}, ${end.x} ${end.y}`;
+          } else {
+            const right = parent.x > child.x;
+            start = {
+              x: child.x + (right ? child.width : 0),
+              y: child.y + child.height / 2,
+            };
+            end = {
+              x: parent.x + (right ? 0 : parent.width),
+              y: parent.y + parent.height / 2,
+            };
+            const bend = Math.max(26, Math.abs(end.x - start.x) * 0.47);
+            path = `M ${start.x} ${start.y} C ${start.x + (right ? bend : -bend)} ${start.y}, ${end.x + (right ? -bend : bend)} ${end.y}, ${end.x} ${end.y}`;
+          }
+          const edge = element("path", {
+            d: path,
+            class: "edge",
+            "data-parent": relationship.parent,
+            "data-child": relationship.child,
+          });
+          edge.append(
+            element(
+              "title",
+              {},
+              `${relationship.child} (${relationship.local.join(", ")}) → ${relationship.parent} (${relationship.remote.join(", ")})`,
+            ),
+          );
+          edgesGroup.append(edge);
+          edgeElements.push({ edge, relationship });
+        });
+        registry.tables.forEach((table) => {
+          const position = positions.get(table.name);
+          const group = element("g", {
+            class: "node",
+            tabindex: "0",
+            role: "button",
+            "aria-label": `${table.name}, ${table.columns.length} columns. Show relationships`,
+            "data-table": table.name,
+          });
+          group.append(
+            element("rect", {
+              x: position.x,
+              y: position.y,
+              width: position.width,
+              height: position.height,
+              rx: 7,
+              class: "card",
+            }),
+          );
+          group.append(
+            element("rect", {
+              x: position.x + 1,
+              y: position.y + 12,
+              width: 3,
+              height: position.height - 24,
+              rx: 1.5,
+              fill: position.color,
+            }),
+          );
+          group.append(
+            element(
+              "text",
+              { x: position.x + 12, y: position.y + 24, class: "node-title" },
+              table.name,
+            ),
+          );
+          const compactKey =
+            table.primary.length > 2
+              ? `${table.primary.length}-column composite key`
+              : table.primary.join(" + ");
+          group.append(
+            element(
+              "text",
+              { x: position.x + 12, y: position.y + 43, class: "node-key" },
+              compactKey,
+            ),
+          );
+          group.append(
+            element(
+              "text",
+              { x: position.x + 12, y: position.y + 62, class: "node-meta" },
+              `${table.columns.length} columns · ${registry.relationships.filter((r) => r.child === table.name).length} outgoing FKs`,
+            ),
+          );
+          group.addEventListener("click", () => select(table.name));
+          group.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              select(table.name);
+            }
+          });
+          svg.append(group);
+          nodeElements.set(table.name, group);
+          const option = document.createElement("option");
+          option.value = table.name;
+          document.getElementById("table-names").append(option);
+        });
+        function renderOverview() {
+          detail.replaceChildren(
+            html("span", "badge", "Schema overview"),
+            html("h2", "", "Follow the relationships"),
+            html(
+              "p",
+              "",
+              "Select any table to inspect its primary key, fields and incoming or outgoing foreign keys. Arrows point from the referencing child to its parent.",
+            ),
+          );
+          domains.forEach((domain) => {
+            const legend = html("div", "legend");
+            const swatch = html("i");
+            swatch.style.background = domain.color;
+            legend.append(
+              swatch,
+              document.createTextNode(
+                `${domain.name} · ${domain.count} tables`,
+              ),
+            );
+            detail.append(legend);
+          });
+          detail.append(
+            html("div", "section-label", "The tenant boundary"),
+            html(
+              "p",
+              "",
+              "A workspace owns each case. Composite foreign keys keep linked records in the same workspace. Users are global; memberships connect them to tenants.",
+            ),
+          );
+          const focus = html("button", "relationship");
+          focus.append(
+            html("strong", "", "Explore case_access_grants"),
+            html(
+              "span",
+              "",
+              "The explicit exception for cross-workspace sharing",
+            ),
+          );
+          focus.addEventListener("click", () => select("case_access_grants"));
+          detail.append(focus);
+          detail.append(
+            html(
+              "div",
+              "note",
+              "All 67 declared foreign keys are represented. Audit entity IDs and outbox aggregate IDs are polymorphic references, so they intentionally have no relationship lines.",
+            ),
+          );
+        }
+        function relationshipList(title, relationships, incoming) {
+          if (!relationships.length) return;
+          detail.append(
+            html("div", "section-label", `${title} · ${relationships.length}`),
+          );
+          relationships.forEach((relationship) => {
+            const target = incoming ? relationship.child : relationship.parent;
+            const button = html("button", "relationship");
+            button.append(
+              html("strong", "", target),
+              html(
+                "span",
+                "",
+                `${relationship.local.join(", ")} → ${relationship.remote.join(", ")}${relationship.optional ? " · optional" : ""}`,
+              ),
+            );
+            button.addEventListener("click", () => select(target));
+            detail.append(button);
+          });
+        }
+        function select(name) {
+          selected = tableByName.has(name) ? name : null;
+          const related = registry.relationships.filter(
+            (r) => r.parent === selected || r.child === selected,
+          );
+          const neighbors = new Set(
+            related.flatMap((r) => [r.parent, r.child]),
+          );
+          nodeElements.forEach((node, nodeName) => {
+            node.classList.toggle("selected", nodeName === selected);
+            node.classList.toggle(
+              "neighbor",
+              nodeName !== selected && neighbors.has(nodeName),
+            );
+            node.classList.toggle(
+              "dim",
+              selected !== null && !neighbors.has(nodeName),
+            );
+            node.setAttribute(
+              "aria-pressed",
+              nodeName === selected ? "true" : "false",
+            );
+          });
+          edgeElements.forEach(({ edge, relationship }) => {
+            const focused =
+              selected !== null &&
+              (relationship.parent === selected ||
+                relationship.child === selected);
+            edge.classList.toggle("focused", focused);
+            edge.classList.toggle(
+              "hidden",
+              selected !== null ? !focused : !allLines.checked,
+            );
+            if (focused) edge.setAttribute("marker-end", "url(#arrow)");
+            else edge.removeAttribute("marker-end");
+          });
+          if (!selected) {
+            renderOverview();
+            document.getElementById("announcement").textContent =
+              "Showing all 35 tables.";
+            return;
+          }
+          const table = tableByName.get(selected);
+          detail.replaceChildren(
+            html("span", "badge", domains[table.domain].name),
+            html("h2", "", table.name),
+            html("p", "", table.comment),
+            html("div", "section-label", "Primary key"),
+            html("div", "key", table.primary.join(" + ")),
+          );
+          relationshipList(
+            "References",
+            registry.relationships.filter((r) => r.child === selected),
+            false,
+          );
+          relationshipList(
+            "Referenced by",
+            registry.relationships.filter((r) => r.parent === selected),
+            true,
+          );
+          detail.append(
+            html("div", "section-label", `Fields · ${table.columns.length}`),
+          );
+          const fields = html("table", "columns");
+          fields.setAttribute("aria-label", `${table.name} columns`);
+          const body = html("tbody");
+          table.columns.forEach((column) => {
+            const row = html("tr");
+            row.append(
+              html("td", "", column.name),
+              html("td", "", column.type + (column.nullable ? " ?" : "")),
+            );
+            body.append(row);
+          });
+          fields.append(body);
+          detail.append(fields);
+          detail.append(
+            html(
+              "div",
+              "note",
+              "? marks a nullable field. See the SQL migration or data dictionary for full checks, partial uniqueness, indexes and access policies.",
+            ),
+          );
+          detail.scrollTop = 0;
+          document.getElementById("announcement").textContent =
+            `${table.name}: ${related.length} foreign-key relationships highlighted.`;
+        }
+        function zoom(nextScale) {
+          scale = Math.min(1.6, Math.max(0.28, nextScale));
+          svg.style.width = `${1350 * scale}px`;
+          svg.style.height = `${1010 * scale}px`;
+        }
+        function fit() {
+          zoom((canvas.clientWidth - 40) / 1350);
+        }
+        document
+          .getElementById("zoom-in")
+          .addEventListener("click", () => zoom(scale * 1.2));
+        document
+          .getElementById("zoom-out")
+          .addEventListener("click", () => zoom(scale / 1.2));
+        document.getElementById("fit").addEventListener("click", fit);
+        document.getElementById("reset").addEventListener("click", () => {
+          search.value = "";
+          select(null);
+        });
+        allLines.addEventListener("change", () => select(selected));
+        search.addEventListener("input", () => {
+          const value = search.value.trim().toLowerCase();
+          if (!value) {
+            select(null);
+            return;
+          }
+          const match =
+            registry.tables.find((table) => table.name === value) ||
+            registry.tables.find((table) => table.name.includes(value));
+          if (match) select(match.name);
+        });
+        select(null);
+        fit();
+      })();
+    </script>
+  </body>
+</html>

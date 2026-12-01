@@ -1,0 +1,32 @@
+.profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 25px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--color-border);
+}
+.profile-banner h2 {
+  margin-bottom: 5px;
+}
+.profile-banner p {
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-2);
+}
+.profile-banner .avatar {
+  background: #e7dec0;
+  color: #6d7654;
+}
+@media (max-width: 640px) {
+  .profile-banner {
+    gap: 13px;
+  }
+  .profile-banner h2 {
+    font-size: 17px;
+  }
+  .profile-banner .avatar {
+    width: 60px;
+    height: 60px;
+    font-size: var(--text-3xl);
+  }
+}

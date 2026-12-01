@@ -1,4 +1,4 @@
-export type AccountType = "advocate" | "personal";
+export type AccountType = "advocate";
 export type CaseStatus = "Active" | "Pending" | "Closed" | "Archived";
 export type CaseRecord = {
   id: string;
@@ -52,7 +52,7 @@ export type DocumentRecord = {
   size: number;
   date: string;
   uploader: string;
-  url?: string;
+  file?: Blob;
   mime: string;
   sample?: boolean;
 };

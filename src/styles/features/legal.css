@@ -1,0 +1,9 @@
+.legal-page {
+  max-width: 950px;
+}
+.legal-page h3 {
+  margin: var(--space-6) 0 10px;
+}
+.legal-page .button {
+  margin-top: var(--space-5);
+}

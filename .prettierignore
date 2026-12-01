@@ -1,0 +1,11 @@
+node_modules/
+dist/
+deliverables/
+tmp/
+docs/superpowers/
+playwright-report/
+test-results/
+coverage/
+package-lock.json
+*.log
+*.tsbuildinfo

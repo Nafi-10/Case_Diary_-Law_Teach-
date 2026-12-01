@@ -9,37 +9,35 @@ import {
 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { getSectionGuide } from "../sectionGuides";
-import { useStore } from "../store";
-import type { AccountType } from "../types";
+import { useTranslation } from "react-i18next";
 
-export function SectionGuide({ audience }: { audience?: AccountType }) {
+export function SectionGuide() {
+  const { t } = useTranslation("guides");
   const { pathname } = useLocation();
-  const { account } = useStore();
-  const guide = getSectionGuide(pathname, audience ?? account);
+  const guide = getSectionGuide(pathname);
   if (!guide) return null;
 
   return (
-    <details
-      className="section-guide"
-      key={`${pathname}-${audience ?? account}`}
-    >
+    <details className="section-guide" key={pathname}>
       <summary
-        aria-label={`Guide to ${guide.title}: purpose, how to use and benefits`}
+        aria-label={t("Guide to {{title}}: purpose, how to use and benefits", {
+          title: t(guide.title),
+        })}
       >
         <span className="guide-emblem">
           <Compass size={21} aria-hidden="true" />
         </span>
         <span className="guide-summary-copy">
           <span className="guide-kicker">
-            YOUR SECTION GUIDE <span aria-hidden="true">/</span>{" "}
-            <strong>{guide.title}</strong>
+            {t("YOUR SECTION GUIDE")} <span aria-hidden="true">/</span>{" "}
+            <strong>{t(guide.title)}</strong>
           </span>
-          <span className="guide-overview">{guide.overview}</span>
+          <span className="guide-overview">{t(guide.overview)}</span>
         </span>
         <span className="guide-toggle">
           <BookOpen size={14} aria-hidden="true" />
-          <span className="guide-read">Read the guide</span>
-          <span className="guide-close">Close guide</span>
+          <span className="guide-read">{t("Read the guide")}</span>
+          <span className="guide-close">{t("Close guide")}</span>
           <ChevronDown size={16} aria-hidden="true" />
         </span>
       </summary>
@@ -48,23 +46,23 @@ export function SectionGuide({ audience }: { audience?: AccountType }) {
           <section className="guide-purpose">
             <div className="guide-panel-label">
               <Target size={16} aria-hidden="true" />
-              <span>01 / THE PURPOSE</span>
+              <span>{t("01 / THE PURPOSE")}</span>
             </div>
-            <h2>What this section is for</h2>
-            <p>{guide.purpose}</p>
+            <h2>{t("What this section is for")}</h2>
+            <p>{t(guide.purpose)}</p>
           </section>
           <section className="guide-steps">
             <div className="guide-panel-label">
               <ListOrdered size={16} aria-hidden="true" />
-              <span>02 / HOW TO USE IT</span>
+              <span>{t("02 / HOW TO USE IT")}</span>
             </div>
-            <h2>A few steps to get started</h2>
+            <h2>{t("A few steps to get started")}</h2>
             <ol>
               {guide.steps.map(([title, text]) => (
                 <li key={title}>
                   <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
+                    <h3>{t(title)}</h3>
+                    <p>{t(text)}</p>
                   </div>
                 </li>
               ))}
@@ -73,14 +71,14 @@ export function SectionGuide({ audience }: { audience?: AccountType }) {
           <section className="guide-benefits">
             <div className="guide-panel-label">
               <Sparkles size={16} aria-hidden="true" />
-              <span>03 / THE BENEFITS</span>
+              <span>{t("03 / THE BENEFITS")}</span>
             </div>
-            <h2>How it helps you</h2>
+            <h2>{t("How it helps you")}</h2>
             <ul>
               {guide.benefits.map(([title, text]) => (
                 <li key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
+                  <h3>{t(title)}</h3>
+                  <p>{t(text)}</p>
                 </li>
               ))}
             </ul>
@@ -89,7 +87,7 @@ export function SectionGuide({ audience }: { audience?: AccountType }) {
         <div className="guide-note">
           <Info size={15} aria-hidden="true" />
           <p>
-            <strong>Good to know.</strong> {guide.note}
+            <strong>{t("Good to know.")}</strong> {t(guide.note)}
           </p>
         </div>
       </div>

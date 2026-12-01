@@ -1,5 +1,6 @@
 import type { AccountType, CaseRecord, WorkspaceData } from "../types";
 import { toDhakaDate } from "./dates";
+import { formatDisplayDate, formatClock } from "../i18n/format";
 export function todayISO() {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Dhaka",
@@ -14,17 +15,10 @@ export function offsetDate(days: number, base = todayISO()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 export function formatDate(date: string, opts?: Intl.DateTimeFormatOptions) {
-  return date
-    ? new Intl.DateTimeFormat(
-        "en-GB",
-        opts ?? { day: "numeric", month: "short", year: "numeric" },
-      ).format(new Date(`${toDhakaDate(date)}T12:00:00`))
-    : "Not scheduled";
+  return formatDisplayDate(date ? toDhakaDate(date) : "", opts);
 }
 export function formatTime(time: string) {
-  if (!time) return "";
-  const [h, m] = time.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+  return formatClock(time);
 }
 export const uid = () => crypto.randomUUID();
 const parties = [
@@ -48,68 +42,58 @@ const courts = [
   "Joint District Judge, Dhaka",
 ];
 export function createDemo(account: AccountType): WorkspaceData {
+  if (account !== "advocate") throw new Error("Unsupported account type.");
   const today = todayISO();
-  const personal = account === "personal";
-  const cases: CaseRecord[] = Array.from(
-    { length: personal ? 3 : 27 },
-    (_, i) => {
-      const pair = parties[i % parties.length];
-      const type = ["Civil", "Criminal", "Family", "Civil"][i % 4];
-      const hearing = offsetDate(i < 3 ? 0 : i < 6 ? 1 : 2 + (i % 20));
-      return {
-        id: `${account}-case-${i + 1}`,
-        number: `${type === "Criminal" ? "CR" : type === "Family" ? "FC" : "TS"} ${[145, 287, 64, 312, 178, 91][i % 6] + Math.floor(i / 6) * 40}/2026`,
-        party: personal
-          ? ["Ayesha Rahman", "Ayesha Rahman", "Rahman Family"][i]
-          : pair[0],
-        opposite: pair[1],
-        court: courts[i % 4],
-        type,
-        status:
-          i >= (personal ? 2 : 24)
-            ? "Closed"
-            : i % 7 === 6
-              ? "Pending"
-              : "Active",
-        hearing,
-        time: ["10:30", "11:00", "14:00", "11:30"][i % 4],
-        proceeding: [
-          "Argument hearing",
-          "Witness examination",
-          "Mediation",
-          "Document submission",
-        ][i % 4],
-        advocate: ["Ahmed Rahman", "Sarah Islam", "Tanvir Hasan"][i % 3],
-        filed: offsetDate(-75 - i),
-        notes:
-          "Review the filed documents and prepare the brief before the next hearing. Confirm attendance with the client.",
-        updated: today,
-        shared: personal && i === 1,
-        history: [
-          {
-            id: `history-${i}`,
-            date: offsetDate(-14 - i),
-            proceeding: "Initial hearing",
-            notes:
-              "Documents placed on record. The matter was listed for further hearing.",
-            next: hearing,
-            author: "Ahmed Rahman",
-            created: offsetDate(-14 - i),
-          },
-        ],
-      };
-    },
-  );
+  const cases: CaseRecord[] = Array.from({ length: 27 }, (_, i) => {
+    const pair = parties[i % parties.length];
+    const type = ["Civil", "Criminal", "Family", "Civil"][i % 4];
+    const hearing = offsetDate(i < 3 ? 0 : i < 6 ? 1 : 2 + (i % 20));
+    return {
+      id: `${account}-case-${i + 1}`,
+      number: `${type === "Criminal" ? "CR" : type === "Family" ? "FC" : "TS"} ${[145, 287, 64, 312, 178, 91][i % 6] + Math.floor(i / 6) * 40}/2026`,
+      party: pair[0],
+      opposite: pair[1],
+      court: courts[i % 4],
+      type,
+      status: i >= 24 ? "Closed" : i % 7 === 6 ? "Pending" : "Active",
+      hearing,
+      time: ["10:30", "11:00", "14:00", "11:30"][i % 4],
+      proceeding: [
+        "Argument hearing",
+        "Witness examination",
+        "Mediation",
+        "Document submission",
+      ][i % 4],
+      advocate: ["Ahmed Rahman", "Sarah Islam", "Tanvir Hasan"][i % 3],
+      filed: offsetDate(-75 - i),
+      notes:
+        "Review the filed documents and prepare the brief before the next hearing. Confirm attendance with the client.",
+      updated: today,
+      shared: false,
+      history: [
+        {
+          id: `history-${i}`,
+          date: offsetDate(-14 - i),
+          proceeding: "Initial hearing",
+          notes:
+            "Documents placed on record. The matter was listed for further hearing.",
+          next: hearing,
+          author: "Ahmed Rahman",
+          created: offsetDate(-14 - i),
+        },
+      ],
+    };
+  });
   return {
     cases,
-    name: personal ? "Ayesha’s workspace" : "Rahman & Associates",
-    plan: personal ? "Family" : "Plus",
+    name: "Rahman & Associates",
+    plan: "Plus",
     profile: {
-      name: personal ? "Ayesha Rahman" : "Ahmed Rahman",
-      email: personal ? "ayesha@example.com" : "ahmed@example.com",
+      name: "Ahmed Rahman",
+      email: "ahmed@example.com",
       phone: "",
-      enrollment: personal ? "" : "A-24816",
-      association: personal ? "" : "Dhaka Bar Association",
+      enrollment: "A-24816",
+      association: "Dhaka Bar Association",
       location: "Dhaka, Bangladesh",
       proof: "",
       image: "",
@@ -215,51 +199,32 @@ export function createDemo(account: AccountType): WorkspaceData {
         sample: true,
       },
     ],
-    members: personal
-      ? [
-          {
-            id: "m1",
-            name: "Ayesha Rahman",
-            email: "ayesha@example.com",
-            role: "Owner",
-            status: "Active",
-            scope: "Workspace",
-          },
-          {
-            id: "m2",
-            name: "Hasan Rahman",
-            email: "hasan@example.com",
-            role: "Viewer",
-            status: "Active",
-            scope: cases[1].number,
-          },
-        ]
-      : [
-          {
-            id: "m1",
-            name: "Ahmed Rahman",
-            email: "ahmed@example.com",
-            role: "Owner",
-            status: "Active",
-            scope: "Workspace",
-          },
-          {
-            id: "m2",
-            name: "Sarah Islam",
-            email: "sarah@example.com",
-            role: "Advocate",
-            status: "Active",
-            scope: "Assigned cases",
-          },
-          {
-            id: "m3",
-            name: "Tanvir Hasan",
-            email: "tanvir@example.com",
-            role: "Assistant",
-            status: "Active",
-            scope: "Assigned cases",
-          },
-        ],
+    members: [
+      {
+        id: "m1",
+        name: "Ahmed Rahman",
+        email: "ahmed@example.com",
+        role: "Owner",
+        status: "Active",
+        scope: "Workspace",
+      },
+      {
+        id: "m2",
+        name: "Sarah Islam",
+        email: "sarah@example.com",
+        role: "Advocate",
+        status: "Active",
+        scope: "Assigned cases",
+      },
+      {
+        id: "m3",
+        name: "Tanvir Hasan",
+        email: "tanvir@example.com",
+        role: "Assistant",
+        status: "Active",
+        scope: "Assigned cases",
+      },
+    ],
     notificationPreferences: { hearings: true, tasks: true, updates: true },
     activity: [
       {

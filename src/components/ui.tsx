@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import {
@@ -10,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
+import { formatNumber } from "../i18n/format";
 export function Button({
   children,
   variant = "primary",
@@ -33,12 +34,13 @@ export function Badge({
   children: ReactNode;
   tone?: string;
 }) {
+  const { t } = useTranslation("common");
   return (
     <span
       className={`badge ${tone || String(children).toLowerCase().replaceAll(" ", "-")}`}
     >
       <span className="badge-dot" />
-      {children}
+      {typeof children === "string" ? t(children) : children}
     </span>
   );
 }
@@ -137,31 +139,36 @@ export function EmptyState({
   description: string;
   action?: ReactNode;
 }) {
+  const { t } = useTranslation("common");
   return (
     <div className="empty-state">
       <span className="empty-icon">
         <FileSearch size={27} />
       </span>
-      <h3>{title}</h3>
+      <h3>{t(title)}</h3>
       <p>{description}</p>
       {action}
     </div>
   );
 }
 export function LoadingSkeleton() {
+  const { t } = useTranslation("common");
   return (
     <div className="loading-state" role="status">
       <LoaderCircle className="spin" />
-      <p>Loading your workspace…</p>
+      <p>{t("Loading your workspace\u2026")}</p>
     </div>
   );
 }
 export function ErrorState({ retry }: { retry: () => void }) {
+  const { t } = useTranslation("common");
   return (
     <EmptyState
-      title="We couldn’t load this view"
-      description="Your changes in other views are still available. Try loading this view again."
-      action={<Button onClick={retry}>Try again</Button>}
+      title={t("We couldn\u2019t load this view")}
+      description={t(
+        "Your changes in other views are still available. Try loading this view again.",
+      )}
+      action={<Button onClick={retry}>{t("Try again")}</Button>}
     />
   );
 }
@@ -178,6 +185,7 @@ export function Modal({
   onClose: () => void;
   wide?: boolean;
 }) {
+  const { t } = useTranslation("common");
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -203,7 +211,7 @@ export function Modal({
           <button
             className="icon-button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
           >
             <X size={20} />
           </button>
@@ -248,6 +256,7 @@ export function Tabs({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const { t } = useTranslation("common");
   return (
     <div className="tabs" role="tablist">
       {items.map((item, index) => (
@@ -273,7 +282,7 @@ export function Tabs({
             )?.focus();
           }}
         >
-          {item}
+          {t(item)}
         </button>
       ))}
     </div>
@@ -307,16 +316,20 @@ export function Pagination({
   perPage: number;
   onChange: (n: number) => void;
 }) {
+  const { t } = useTranslation("common");
   const pages = Math.max(1, Math.ceil(total / perPage));
   return (
     <div className="pagination">
       <span>
-        Showing {total ? (page - 1) * perPage + 1 : 0}–
-        {Math.min(page * perPage, total)} of {total} cases
+        {t("Showing {{start}}–{{end}} of {{total}} cases", {
+          start: formatNumber(total ? (page - 1) * perPage + 1 : 0),
+          end: formatNumber(Math.min(page * perPage, total)),
+          total: formatNumber(total),
+        })}
       </span>
       <div>
         <button
-          aria-label="Previous page"
+          aria-label={t("Previous page")}
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
         >
@@ -327,13 +340,13 @@ export function Pagination({
             key={i}
             className={page === i + 1 ? "active" : ""}
             onClick={() => onChange(i + 1)}
-            aria-label={`Page ${i + 1}`}
+            aria-label={t("Page {{number}}", { number: formatNumber(i + 1) })}
           >
-            {i + 1}
+            {formatNumber(i + 1)}
           </button>
         ))}
         <button
-          aria-label="Next page"
+          aria-label={t("Next page")}
           disabled={page >= pages}
           onClick={() => onChange(page + 1)}
         >

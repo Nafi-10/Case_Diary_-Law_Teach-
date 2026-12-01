@@ -5,3 +5,10 @@ dist/
 !.env.example
 .superpowers/
 *.tsbuildinfo
+/tmp/
+/deliverables/
+/playwright-report/
+/test-results/
+/coverage/
+__pycache__/
+/.codex/config.toml

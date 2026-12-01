@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { formatDate, todayISO } from "../data/demo";
-import { useStore } from "../store";
+import { useWorkspace } from "../store";
 import { Panel, TextLink } from "./ui";
+import { formatNumber } from "../i18n/format";
 export function dateKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -18,7 +20,8 @@ export function monthDates(month: Date) {
   });
 }
 export function MiniCalendar() {
-  const { data } = useStore();
+  const { t } = useTranslation("common");
+  const data = useWorkspace("cases");
   const navigate = useNavigate();
   const [month, setMonth] = useState(new Date(`${todayISO()}T12:00:00`));
   const [selected, setSelected] = useState(todayISO());
@@ -28,8 +31,8 @@ export function MiniCalendar() {
   const n = activeCases.filter((c) => c.hearing === selected).length;
   return (
     <Panel
-      title="Your calendar"
-      action={<TextLink to="/calendar">View calendar</TextLink>}
+      title={t("Your calendar")}
+      action={<TextLink to="/calendar">{t("View calendar")}</TextLink>}
     >
       <div className="calendar-nav">
         <span>
@@ -38,7 +41,7 @@ export function MiniCalendar() {
         <div>
           <button
             className="icon-button"
-            aria-label="Previous month"
+            aria-label={t("Previous month")}
             onClick={() =>
               setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
             }
@@ -47,7 +50,7 @@ export function MiniCalendar() {
           </button>
           <button
             className="icon-button"
-            aria-label="Next month"
+            aria-label={t("Next month")}
             onClick={() =>
               setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
             }
@@ -58,8 +61,8 @@ export function MiniCalendar() {
       </div>
       <div className="mini-calendar">
         <div className="calendar-weekdays">
-          {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-            <span key={i}>{d}</span>
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
+            <span key={i}>{t(d)}</span>
           ))}
         </div>
         <div className="calendar-days">
@@ -72,7 +75,7 @@ export function MiniCalendar() {
                 onClick={() => setSelected(key)}
                 className={`${d.getMonth() !== month.getMonth() ? "outside" : ""} ${key === todayISO() ? "today" : ""} ${activeCases.some((c) => c.hearing === key) ? "event" : ""} ${key === selected ? "selected" : ""}`}
               >
-                {d.getDate()}
+                {formatNumber(d.getDate())}
               </button>
             );
           })}
@@ -81,11 +84,11 @@ export function MiniCalendar() {
       <div className="calendar-legend">
         <span>
           <i className="legend-dot" />
-          Hearing
+          {t("Hearing")}
         </span>
         <span>
           <i className="legend-dot gold" />
-          Reminder
+          {t("Reminder")}
         </span>
       </div>
       <button
@@ -97,12 +100,29 @@ export function MiniCalendar() {
         <span>
           <strong>
             {n
-              ? `${n} hearing${n !== 1 ? "s" : ""} ${selected === todayISO() ? "today" : "on " + formatDate(selected, { day: "numeric", month: "short" })}`
-              : "A little breathing room"}
+              ? t(
+                  selected === todayISO()
+                    ? n === 1
+                      ? "{{total}} hearing today"
+                      : "{{total}} hearings today"
+                    : n === 1
+                      ? "{{total}} hearing on {{date}}"
+                      : "{{total}} hearings on {{date}}",
+                  {
+                    total: formatNumber(n),
+                    date: formatDate(selected, {
+                      day: "numeric",
+                      month: "short",
+                    }),
+                  },
+                )
+              : t("A little breathing room")}
           </strong>
-          {n
-            ? "Everything you need, in one place."
-            : "No hearings scheduled on this day."}
+          {t(
+            n
+              ? "Everything you need, in one place."
+              : "No hearings scheduled on this day.",
+          )}
         </span>
       </button>
     </Panel>

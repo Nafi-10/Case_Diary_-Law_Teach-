@@ -1,0 +1,48 @@
+{
+  "context7": [
+    {
+      "date": "2026-12-01",
+      "entries": [
+        "Checked installed Vite 6.4.5 and its upstream server.watch documentation through Context7. Ignoring generated browser reports prevents the Windows watcher lock failure observed during end-to-end runs.",
+        "Checked PostgreSQL 17 row-security documentation for restrictive policies and definer functions. Local review and source checks accompany this guidance; blocked native SQL execution is recorded separately."
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "entries": [
+        "The project connected to Context7 4.5.0, listed both documentation tools, resolved /vitejs/vite and retrieved guidance for vite preview. This live lookup succeeded without an API key.",
+        "An isolated Playwright MCP session supplies the actual page, browser console and network requests for local verification."
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "entries": [
+        "The checked-in references were the versions in package-lock.json, the database dictionary, six SQL migrations and automated tests. The README linked developers to the relevant manuals.",
+        "Database design covered PostgreSQL 17 and newer. The recorded local database verification used PostgreSQL 18.6."
+      ]
+    }
+  ],
+  "security": [
+    {
+      "date": "2026-12-01",
+      "entries": [
+        "The Advocate-only demo upgrades IndexedDB and its snapshot to version 2. An atomic recovery archive preserves legacy records and file bytes; old version-1 clients cannot reopen the upgraded database.",
+        "Migrations 0007-0008 retire personal runtime access and append staff-plan terms without rewriting purchases. Native SQL tests were blocked by Windows Application Control and must run before deployment."
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "entries": [
+        "A project-scoped VibeSec review skill and a repeatable security check now cover changes to the browser trust boundary. See page 2 for the fixes and their evidence.",
+        "The deployment configuration now specifies browser response headers. A development-only dependency advisory was fixed in the lint toolchain, and a fresh npm audit returned zero known advisories."
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "entries": [
+        "Six SQL migrations defined separate application, owner and service roles. All 35 application tables had forced row-level security. PostgreSQL 18.6 passed the 42 database and migration tests recorded in the verification log.",
+        "The browser demo already kept its two workspaces and sample document bytes in IndexedDB. The demo account chooser selected local data."
+      ]
+    }
+  ]
+}

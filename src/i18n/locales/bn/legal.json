@@ -1,0 +1,15 @@
+{
+  "PRODUCT PREVIEW": "পণ্যের নমুনা",
+  "Privacy notice": "গোপনীয়তা বিজ্ঞপ্তি",
+  "Terms preview": "শর্তাবলির নমুনা",
+  "This is an informational demo notice. Production legal terms and a reviewed privacy policy have not been published.": "এটি ডেমো সম্পর্কে তথ্য দেওয়ার বিজ্ঞপ্তি। বাস্তব ব্যবহারের আইনি শর্তাবলি ও পর্যালোচিত গোপনীয়তা নীতি এখনো প্রকাশ করা হয়নি।",
+  "How this preview handles data": "এই নমুনায় তথ্য যেভাবে রাখা হয়",
+  "About this preview": "এই নমুনা সম্পর্কে",
+  "Demo records, preferences and uploaded document files are saved in IndexedDB on this device when browser storage is available. The application does not send them to a server or sync them across devices. Browser data can be cleared. If saving fails, changes remain usable in the current tab but may be lost on refresh or close; check the storage status and retry in Settings. Profile image and proof selections retain filenames only. Passwords are not stored or logged.": "ব্রাউজারে সংরক্ষণের সুবিধা থাকলে ডেমোর রেকর্ড, পছন্দ ও আপলোড করা নথি এই ডিভাইসের IndexedDB-তে রাখা হয়। অ্যাপ এগুলো সার্ভারে পাঠায় না বা অন্য ডিভাইসের সঙ্গে সমন্বয় করে না। ব্রাউজারের তথ্য মুছে যেতে পারে। সংরক্ষণ ব্যর্থ হলে বর্তমান ট্যাবে পরিবর্তনগুলো ব্যবহার করা যাবে, তবে রিফ্রেশ বা বন্ধ করলে হারিয়ে যেতে পারে; সংরক্ষণের অবস্থা দেখে সেটিংস থেকে আবার চেষ্টা করুন। প্রোফাইলের ছবি ও প্রমাণপত্র বাছাই করলে শুধু ফাইলের নাম রাখা হয়। পাসওয়ার্ড সংরক্ষণ বা লগ করা হয় না।",
+  "Case Diary is currently a frontend demonstration. Sign-in, account creation, payments, invitation delivery, verification, and notification delivery are not connected to a backend.": "কেস ডায়েরি বর্তমানে ব্যবহারকারী ইন্টারফেসের একটি ডেমো। প্রবেশ, অ্যাকাউন্ট তৈরি, অর্থ পরিশোধ, আমন্ত্রণ পাঠানো, যাচাই ও বিজ্ঞপ্তি পাঠানোর সুবিধা কোনো ব্যাকএন্ড সেবার সঙ্গে সংযুক্ত নয়।",
+  "Use sample information": "নমুনা তথ্য ব্যবহার করুন",
+  "Do not enter confidential legal information or upload sensitive documents. This interface does not provide production security or access enforcement.": "গোপনীয় আইনি তথ্য লিখবেন না বা সংবেদনশীল নথি আপলোড করবেন না। এই ইন্টারফেসে বাস্তব ব্যবহারের উপযোগী নিরাপত্তা বা প্রবেশাধিকার নিয়ন্ত্রণ কার্যকর করা হয়নি।",
+  "Before a production launch": "বাস্তব ব্যবহার চালুর আগে",
+  "The product owner must configure identity services, secure storage, permissions, retention practices, and appropriate reviewed terms and privacy disclosures.": "পণ্যের মালিককে পরিচয় যাচাই সেবা, নিরাপদ তথ্য সংরক্ষণ, অনুমতি, তথ্য ধরে রাখার নিয়ম এবং যথাযথভাবে পর্যালোচিত শর্তাবলি ও গোপনীয়তা বিবরণ চালু করতে হবে।",
+  "Back to Case Diary": "কেস ডায়েরিতে ফিরুন"
+}

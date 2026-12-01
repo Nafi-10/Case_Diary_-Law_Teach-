@@ -15,6 +15,7 @@ import {
 import type { CaseRecord, Profile } from "./types";
 import { wouldExceedCaseLimit } from "./domain";
 import { formatDate } from "./data/demo";
+import { dashboardGreeting } from "./data/dates";
 const profile: Profile = {
   name: "Ahmed",
   email: "a@example.com",
@@ -43,6 +44,33 @@ const c: CaseRecord = {
   updated: "",
   history: [],
 };
+describe("Advocate subscription seats", () => {
+  it("prices individual practice and 3, 5 and 10 member chambers", () => {
+    expect(
+      PLANS.advocate
+        .filter((plan) => plan.price > 0)
+        .map(({ name, price, users }) => ({ name, price, users })),
+    ).toEqual([
+      { name: "Starter", price: 499, users: 1 },
+      { name: "Plus", price: 999, users: 3 },
+      { name: "Pro", price: 1499, users: 5 },
+      { name: "Max", price: 2499, users: 10 },
+    ]);
+  });
+});
+describe("dashboard greeting in Bangladesh time", () => {
+  it.each([
+    ["2026-11-09T05:59:00Z", "Good morning, {{name}}."],
+    ["2026-11-09T06:00:00Z", "Good afternoon, {{name}}."],
+    ["2026-11-09T11:59:00Z", "Good afternoon, {{name}}."],
+    ["2026-11-09T12:00:00Z", "Good evening, {{name}}."],
+    ["2026-11-09T17:59:00Z", "Good evening, {{name}}."],
+    ["2026-11-09T18:00:00Z", "Good morning, {{name}}."],
+  ])("picks the greeting for %s", (instant, expected) => {
+    expect(dashboardGreeting(new Date(instant))).toBe(expected);
+  });
+});
+
 describe("action highlights", () => {
   it("gives completion precedence over an old due date", () => {
     expect(actionHighlight(true, "2026-10-20", "2026-10-29")).toEqual({
@@ -205,16 +233,10 @@ describe("product policy", () => {
       [0, 1, 1],
       [499, 1, 30],
       [999, 3, 150],
-      [1999, 6, 500],
-      [3499, 10, 2000],
+      [1499, 5, 500],
+      [2499, 10, 2000],
     ]);
-    expect(PLANS.personal.map((p) => [p.price, p.users, p.cases])).toEqual([
-      [0, 1, 2],
-      [199, 1, 10],
-      [499, 3, 30],
-      [999, 6, 100],
-      [1499, 10, 300],
-    ]);
+    expect(Object.keys(PLANS)).toEqual(["advocate"]);
   });
   it("does not award the profile bonus to unvalidated demo uploads", () => {
     expect(

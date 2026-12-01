@@ -1,0 +1,49 @@
+.task-list {
+  padding: 0 22px;
+}
+.task-item {
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0e7;
+}
+.task-item:last-child {
+  border: 0;
+}
+.task-meta {
+  padding-left: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  font-size: var(--text-micro);
+  color: #94a088;
+}
+.task-meta .badge {
+  font-size: 8px;
+  padding: 3px 6px;
+}
+.task-footer {
+  border-top: 1px solid #edf0e7;
+  margin-top: 6px;
+  padding: var(--space-3) 22px;
+}
+@media (max-width: 640px) {
+  .task-list {
+    padding: 0 var(--space-5);
+  }
+  .task-item {
+    padding: var(--space-4) 0;
+  }
+  .task-meta {
+    font-size: var(--text-2xs);
+  }
+}
+.task-meta {
+  font-size: var(--text-2xs);
+}
+.task-meta {
+  color: var(--color-text-muted);
+}
+.task-item.record-card {
+  margin: 10px 0;
+  padding: var(--space-4);
+}

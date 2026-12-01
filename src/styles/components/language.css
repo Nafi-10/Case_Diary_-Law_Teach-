@@ -1,0 +1,131 @@
+.language-control {
+  position: relative;
+  flex-shrink: 0;
+}
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+  color: var(--color-brand);
+}
+.language-switcher select {
+  width: auto;
+  min-width: 70px;
+  min-height: 32px;
+  padding: 4px 16px 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  cursor: pointer;
+}
+.language-switcher:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.language-message {
+  position: absolute;
+  z-index: 150;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  width: min(260px, 75vw);
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: white;
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  font-size: 12px;
+  line-height: 1.6;
+}
+html[lang="bn"] {
+  --font-sans: "Noto Sans Bengali", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Noto Sans Bengali", serif;
+}
+html[lang="bn"] body {
+  line-height: 1.65;
+}
+html[lang="bn"]
+  :is(
+    .eyebrow,
+    .nav-label,
+    .footer-eyebrow,
+    .guide-kicker,
+    .brand-word small,
+    .mobile-brand-name small,
+    .guide-panel-label
+  ) {
+  letter-spacing: 0;
+}
+html[lang="bn"] :is(button, input, select, textarea) {
+  font-family: var(--font-sans);
+}
+html[lang="bn"]
+  :is(h1, h2, h3, .button, .nav-link, .badge, .field, .plan-card) {
+  line-height: 1.55;
+}
+html[lang="bn"] .nav-link {
+  min-height: 36px;
+  height: auto;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+html[lang="bn"] :is(.button, .plan-card button) {
+  white-space: normal;
+  height: auto;
+}
+html[lang="bn"] :is(.brand-word, .mobile-brand-name) {
+  letter-spacing: -0.3px;
+}
+html[lang="bn"] .badge {
+  white-space: nowrap;
+}
+html[lang="bn"] :is(.calendar-weekdays, .month-weekdays) {
+  letter-spacing: 0;
+}
+@media (max-width: 800px) {
+  .topbar-right {
+    gap: 8px;
+  }
+  .topbar-right .language-switcher {
+    padding-inline: 5px;
+  }
+  .topbar-right .language-switcher svg {
+    display: none;
+  }
+  .topbar-right .language-switcher select {
+    min-width: 64px;
+    font-size: 11px;
+  }
+  html[lang="bn"] .brand-word {
+    font-size: 19px;
+  }
+  html[lang="bn"] .mobile-brand-name {
+    font-size: 17px;
+  }
+}
+@media (max-width: 480px) {
+  .public-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .public-header > .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+  html[lang="bn"] :is(.guide-columns, .footer-navigation, .form-grid) {
+    min-width: 0;
+  }
+  html[lang="bn"] .page-header h1 {
+    overflow-wrap: anywhere;
+  }
+}

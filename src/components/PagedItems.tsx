@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "../i18n/format";
 
 /** Keep growing lists usable without making the desktop overview taller. */
 export function PagedItems({
@@ -13,6 +15,7 @@ export function PagedItems({
   empty: ReactNode;
   pageSize?: number;
 }) {
+  const { t } = useTranslation("common");
   const [page, setPage] = useState(0);
   const pages = Math.ceil(items.length / pageSize);
   const current = Math.min(page, Math.max(0, pages - 1));
@@ -24,15 +27,23 @@ export function PagedItems({
           : empty}
       </div>
       {items.length > pageSize && (
-        <nav className="compact-pagination" aria-label={`${label} pagination`}>
+        <nav
+          className="compact-pagination"
+          aria-label={t("{{label}} pagination", { label })}
+        >
           <span aria-live="polite">
-            {current * pageSize + 1}–
-            {Math.min((current + 1) * pageSize, items.length)} of {items.length}
+            {t("{{start}}–{{end}} of {{total}}", {
+              start: formatNumber(current * pageSize + 1),
+              end: formatNumber(
+                Math.min((current + 1) * pageSize, items.length),
+              ),
+              total: formatNumber(items.length),
+            })}
           </span>
           <div>
             <button
               className="icon-button"
-              aria-label={`Previous ${label}`}
+              aria-label={t("Previous {{label}}", { label })}
               disabled={current === 0}
               onClick={() => setPage(current - 1)}
             >
@@ -40,7 +51,7 @@ export function PagedItems({
             </button>
             <button
               className="icon-button"
-              aria-label={`Next ${label}`}
+              aria-label={t("Next {{label}}", { label })}
               disabled={current >= pages - 1}
               onClick={() => setPage(current + 1)}
             >

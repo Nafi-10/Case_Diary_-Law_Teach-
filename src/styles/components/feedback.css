@@ -1,0 +1,109 @@
+.toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 24px;
+  left: calc(50% + 114px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  border: 1px solid #4c6b55;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  box-shadow: 0 8px 25px #17362326;
+  max-width: min(560px, 90vw);
+}
+.toast button {
+  color: #d5dfcf;
+  margin-left: var(--space-3);
+}
+.empty-state {
+  text-align: center;
+  padding: 52px 22px;
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-soft);
+  width: 57px;
+  height: 57px;
+  border-radius: var(--radius-xl);
+  margin: 0 auto 18px;
+  color: #6a8b5a;
+}
+.empty-state h3 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+.empty-state p {
+  font-size: var(--text-sm);
+  max-width: 360px;
+  margin: 0 auto var(--space-5);
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid #dfe7d9;
+  background: #f1f5ec;
+  color: #6b7d5f;
+  font-size: var(--text-xs);
+  line-height: 1.8;
+  margin-bottom: 22px;
+}
+.notice.warning {
+  background: #fcf7eb;
+  border-color: #eee3c7;
+  color: #917548;
+}
+.notice strong {
+  color: inherit;
+}
+.loading-state {
+  padding: 50px;
+  text-align: center;
+  color: #829b6c;
+}
+.loading-state svg {
+  margin-bottom: 15px;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 800px) {
+  .toast {
+    left: 50%;
+  }
+}
+@media (max-width: 640px) {
+  .notice {
+    font-size: var(--text-2xs);
+  }
+}
+.compact-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3);
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.compact-empty strong {
+  color: var(--color-brand);
+}
+.compact-empty p {
+  font-size: var(--text-xs);
+}

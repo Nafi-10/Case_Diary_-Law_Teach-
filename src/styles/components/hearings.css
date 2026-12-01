@@ -1,0 +1,134 @@
+.hearing-toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 23px 5px;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  align-items: center;
+}
+.hearing-toolbar > span {
+  font-size: var(--text-micro);
+  color: #8a9587;
+}
+.hearing-list {
+  padding: 0 23px;
+}
+.hearing-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+.hearing-row:last-child {
+  border-bottom: 0;
+}
+.hearing-time {
+  text-align: center;
+  min-width: 48px;
+  padding-right: var(--space-3);
+  border-right: 1px solid #e8ece3;
+}
+.hearing-time strong {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: #4d6148;
+  display: block;
+  line-height: 1.5;
+}
+.hearing-time small {
+  font-size: var(--text-micro);
+  color: #8c9789;
+}
+.hearing-info {
+  min-width: 0;
+  flex: 1;
+}
+.hearing-info h3 {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  font-weight: var(--weight-semibold);
+  color: #344631;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.hearing-info p {
+  font-size: var(--text-micro);
+  color: #87907f;
+  margin-top: 3px;
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.hearing-info .case-number {
+  font-size: var(--text-micro);
+  color: #6a8063;
+  margin-bottom: 2px;
+}
+.hearing-row > .badge {
+  align-self: center;
+}
+.hearing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) 23px;
+  background: #fcfdf9;
+  border-top: 1px solid #edf0e9;
+  font-size: var(--text-micro);
+  color: #8a9582;
+}
+
+@media (min-width: 1600px) {
+  .hearing-row {
+    padding: 22px 0;
+  }
+}
+@media (max-width: 1200px) {
+  .hearing-row {
+    gap: 10px;
+  }
+  .hearing-list {
+    padding: 0 18px;
+  }
+  .hearing-info h3 {
+    font-size: var(--text-2xs);
+  }
+}
+@media (max-width: 1020px) {
+  .hearing-row > .badge {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .hearing-row > .badge {
+    display: inline-flex;
+    font-size: 8px;
+  }
+  .hearing-row {
+    padding: 17px 0;
+    gap: 13px;
+  }
+  .hearing-info h3 {
+    font-size: var(--text-xs);
+  }
+  .hearing-info p {
+    font-size: var(--text-micro);
+  }
+  .hearing-time strong {
+    font-size: var(--text-md);
+  }
+}
+.hearing-info .case-number,
+.hearing-info p,
+.hearing-footer {
+  font-size: var(--text-2xs);
+}
+.hearing-info h3 {
+  font-size: var(--text-sm);
+}
+.hearing-info p,
+.hearing-toolbar > span {
+  color: var(--color-text-muted);
+}

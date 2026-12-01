@@ -1,0 +1,196 @@
+.report-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  font-size: var(--text-xs);
+}
+.bar-row > span:first-child {
+  min-width: 84px;
+  color: #7f8e71;
+}
+.bar-track {
+  height: 18px;
+  flex: 1;
+  background: #f0f3eb;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.bar-track span {
+  display: block;
+  height: 100%;
+  background: #789567;
+  border-radius: var(--radius-xs);
+}
+.report-number {
+  font-size: 38px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -2px;
+  color: var(--color-brand);
+}
+@media (max-width: 640px) {
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reports-page .report-grid {
+  gap: 14px;
+}
+.reports-page .filters {
+  padding: var(--space-3) 18px;
+  gap: 14px;
+}
+.reports-page .filters .field > span {
+  font-size: var(--text-xs);
+}
+.reports-page .filters input,
+.reports-page .filters select {
+  padding: var(--space-2) 10px;
+  height: 35px;
+  font-size: var(--text-xs);
+}
+.report-source {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+.report-total {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: var(--space-2);
+}
+.report-total strong {
+  font-size: 25px;
+  color: var(--color-brand);
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+.report-total span,
+.report-chart-note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.report-chart-note {
+  margin: var(--space-1) 0 var(--space-4);
+}
+.reports-page .bar-row {
+  margin-bottom: 10px;
+  gap: var(--space-3);
+}
+.reports-page .bar-row:last-child {
+  margin-bottom: 0;
+}
+.reports-page .bar-row > span:first-child {
+  color: #647359;
+  min-width: 105px;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reports-page .bar-track {
+  height: 13px;
+}
+.reports-page .hearing-row {
+  padding: 9px 0;
+}
+.reports-page .hearing-info h3 {
+  font-size: var(--text-xs);
+}
+.reports-page .hearing-info p {
+  font-size: var(--text-2xs);
+  margin-top: 3px;
+}
+.report-grid > .panel {
+  display: flex;
+  flex-direction: column;
+}
+.report-grid > .panel > .panel-body {
+  flex: 1;
+  min-height: 0;
+}
+.report-grid .paged-items {
+  flex: 1;
+}
+.report-grid > .panel:nth-child(n + 2) > .panel-body {
+  display: flex;
+  flex-direction: column;
+}
+.report-chart-note {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1100px) and (min-height: 680px) {
+  .reports-page .report-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1100px) and (min-height: 680px) and (max-height: 760px) {
+  .reports-page .filters {
+    padding: 9px var(--space-4);
+  }
+  .reports-page .bar-row {
+    margin-bottom: var(--space-2);
+  }
+  .reports-page .hearing-row {
+    padding: var(--space-1) 0;
+  }
+  .reports-page .report-grid {
+    grid-template-rows: minmax(174px, 0.88fr) minmax(216px, 1.12fr);
+  }
+  .reports-page .report-chart-note {
+    margin-bottom: var(--space-3);
+  }
+}
+@media (max-width: 1099px) {
+  .report-source {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .reports-page .report-grid {
+    grid-template-columns: 1fr;
+  }
+  .reports-page .filters {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .reports-page .filters .field {
+    flex: 1;
+    min-width: 120px;
+  }
+  .reports-page .filters input[type="date"] {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 680px) {
+  .compact-workspace .content:has(.section-guide[open]) .report-grid {
+    grid-template-rows: auto auto;
+  }
+  .compact-workspace .content:has(.section-guide[open]) .report-grid > .panel {
+    min-height: 215px;
+  }
+}
+@media (min-width: 1100px) and (min-height: 680px) and (max-height: 760px) {
+  .reports-page .report-grid {
+    grid-template-rows: minmax(168px, 0.9fr) minmax(178px, 1.1fr);
+    gap: 10px;
+  }
+  .reports-page .bar-row {
+    margin-bottom: 6px;
+  }
+}

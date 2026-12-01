@@ -1,0 +1,103 @@
+.muted {
+  color: var(--color-text-muted);
+}
+.eyebrow {
+  color: var(--color-brand-link);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: var(--shadow-panel);
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 22px 23px 18px;
+}
+.panel-title {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.panel-title .count {
+  color: #758277;
+  background: #f0f3ed;
+  font-size: var(--text-2xs);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+}
+.panel-body {
+  padding: 0 var(--space-6) var(--space-6);
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-5);
+  margin-bottom: 26px;
+}
+.page-header p {
+  margin-top: 9px;
+  font-size: var(--text-sm);
+}
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.page-header .eyebrow {
+  margin-bottom: 9px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+@media (max-width: 1200px) {
+  .panel-header {
+    padding: var(--space-5) 18px var(--space-4);
+  }
+}
+@media (max-width: 800px) {
+  .page-header h1 {
+    font-size: 25px;
+  }
+  .page-header {
+    gap: var(--space-3);
+  }
+}
+@media (max-width: 640px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .panel-header {
+    padding: var(--space-5);
+  }
+  .panel-header h2 {
+    font-size: var(--text-lg);
+  }
+  .header-actions {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .header-actions .button {
+    font-size: var(--text-2xs);
+    padding: 9px var(--space-3);
+  }
+  .page-header .eyebrow {
+    font-size: var(--text-micro);
+  }
+}

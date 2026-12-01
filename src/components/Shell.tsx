@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -17,7 +18,6 @@ import {
   CheckSquare,
   ChevronDown,
   ChevronRight,
-  ChevronsUpDown,
   CircleHelp,
   CreditCard,
   Crown,
@@ -33,26 +33,26 @@ import {
   Users,
 } from "lucide-react";
 import { Avatar } from "./ui";
+import { Brand } from "./Brand";
 import { SectionGuide } from "./SectionGuide";
 import { ProjectFooter } from "./ProjectFooter";
+import { PersistenceStatus } from "./PersistenceStatus";
 import { ViewErrorBoundary } from "./RouteSupport";
-import { useStore } from "../store";
+import { useWorkspace } from "../store";
 import { activeLimit, countOwnedActiveCases, PLANS } from "../domain";
-
-export function Brand() {
-  return (
-    <span className="brand">
-      <span className="brand-mark">
-        <Scale size={25} />
-      </span>
-      <span className="brand-word">
-        Case Diary<small>CLARITY. EVERY DAY.</small>
-      </span>
-    </span>
-  );
-}
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
+import { formatNumber } from "../i18n/format";
+import { formatDate } from "../data/demo";
 export function Shell() {
-  const { data, account, switchAccount } = useStore();
+  const { t } = useTranslation("common");
+  const data = useWorkspace(
+    "plan",
+    "cases",
+    "profile",
+    "name",
+    "tasks",
+    "activity",
+  );
   const location = useLocation();
   const navigate = useNavigate();
   const [mobile, setMobile] = useState(false);
@@ -97,28 +97,23 @@ export function Shell() {
     { label: "Calendar", path: "/calendar", icon: CalendarDays },
     { label: "Reminders", path: "/reminders", icon: Bell },
     { label: "Documents", path: "/documents", icon: FolderOpen },
-    ...(account === "advocate"
-      ? [
-          { label: "Tasks", path: "/tasks", icon: CheckSquare },
-          { label: "Reports", path: "/reports", icon: ChartNoAxesCombined },
-        ]
-      : [{ label: "Shared Cases", path: "/shared", icon: Users }]),
+    { label: "Tasks", path: "/tasks", icon: CheckSquare },
+    { label: "Reports", path: "/reports", icon: ChartNoAxesCombined },
   ];
   const workspaceNav = [
     {
-      label:
-        account === "advocate" ? "Team & Collaboration" : "Family & Members",
+      label: "Team & Collaboration",
       path: "/team",
       icon: Users,
     },
     { label: "Subscription & Billing", path: "/billing", icon: CreditCard },
     {
-      label: account === "advocate" ? "Advocate Profile" : "My Profile",
+      label: "Advocate Profile",
       path: "/profile",
       icon: UserRound,
     },
   ];
-  const plan = PLANS[account].find((p) => p.name === data.plan)!;
+  const plan = PLANS.advocate.find((p) => p.name === data.plan)!;
   const used = countOwnedActiveCases(data.cases);
   const limit = activeLimit(plan, data.profile);
   const page =
@@ -134,26 +129,21 @@ export function Shell() {
       : location.pathname.includes("/cases/")
         ? "Case Workspace"
         : "Workspace");
-  const choose = (type: "advocate" | "personal") => {
-    switchAccount(type);
-    setMenu(null);
-    navigate("/");
-  };
   return (
     <div
       className={`app guided-workspace ${["/calendar", "/reports", "/billing"].includes(location.pathname) ? "compact-workspace" : ""}`}
     >
       <a className="skip-link" href="#main-content">
-        Skip to main content
+        {t("Skip to main content")}
       </a>
       <button
-        aria-label="Close navigation"
+        aria-label={t("Close navigation")}
         className={`mobile-backdrop ${mobile ? "show" : ""}`}
         onClick={() => setMobile(false)}
       />
       <aside
         className={`sidebar ${mobile ? "open" : ""}`}
-        aria-label="Main navigation"
+        aria-label={t("Main navigation")}
       >
         <Link to="/" onClick={() => setMobile(false)}>
           <Brand />
@@ -170,35 +160,24 @@ export function Shell() {
           <Search size={14} />
           <input
             ref={sidebarSearchRef}
-            aria-label="Search all cases"
-            placeholder="Search anything…"
+            aria-label={t("Search all cases")}
+            placeholder={t("Search anything\u2026")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <kbd>⌘ K</kbd>
+          <kbd>{t("\u2318 K")}</kbd>
         </form>
-        <button
-          className="workspace-switch"
-          onClick={() => {
-            setMenu(menu === "account" ? null : "account");
-            setMobile(false);
-          }}
-        >
+        <div className="workspace-identity">
           <span className="workspace-icon">
             <Building2 size={16} />
           </span>
           <span>
             {data.name}
-            <small>
-              {account === "advocate"
-                ? "Advocate workspace"
-                : "Personal workspace"}
-            </small>
+            <small>{t("Advocate workspace")}</small>
           </span>
-          <ChevronsUpDown size={12} />
-        </button>
+        </div>
         <div className="nav-section">
-          <div className="nav-label">WORKSPACE</div>
+          <div className="nav-label">{t("WORKSPACE")}</div>
           {nav.map(({ label, path, icon: Icon }) => (
             <NavLink
               to={path}
@@ -210,18 +189,20 @@ export function Shell() {
               }
             >
               <Icon />
-              {label}
-              {path === "/cases" && <span className="nav-count">{used}</span>}
+              {t(label)}
+              {path === "/cases" && (
+                <span className="nav-count">{formatNumber(used)}</span>
+              )}
               {path === "/tasks" && (
                 <span className="nav-count">
-                  {data.tasks.filter((t) => !t.done).length}
+                  {formatNumber(data.tasks.filter((task) => !task.done).length)}
                 </span>
               )}
             </NavLink>
           ))}
         </div>
         <div className="nav-section">
-          <div className="nav-label">MANAGE</div>
+          <div className="nav-label">{t("MANAGE")}</div>
           {workspaceNav.map(({ label, path, icon: Icon }) => (
             <NavLink
               key={path}
@@ -232,7 +213,7 @@ export function Shell() {
               }
             >
               <Icon />
-              {label}
+              {t(label)}
             </NavLink>
           ))}
         </div>
@@ -243,7 +224,7 @@ export function Shell() {
             onClick={() => setMobile(false)}
           >
             <Settings />
-            Settings
+            {t("Settings")}
           </NavLink>
           <NavLink
             to="/about"
@@ -251,7 +232,7 @@ export function Shell() {
             onClick={() => setMobile(false)}
           >
             <BookOpen />
-            About Case Diary
+            {t("About Case Diary")}
           </NavLink>
           <NavLink
             to="/help"
@@ -259,17 +240,21 @@ export function Shell() {
             onClick={() => setMobile(false)}
           >
             <CircleHelp />
-            Help & Support
+            {t("Help & Support")}
           </NavLink>
           <div className="plan-teaser">
             <div className="plan-line">
               <span>
-                <Crown size={13} /> &nbsp;{plan.name} plan
+                <Crown size={13} /> &nbsp;
+                {t("{{plan}} plan", { plan: plan.name })}
               </span>
-              <span className="demo-badge">DEMO</span>
+              <span className="demo-badge">{t("DEMO")}</span>
             </div>
             <p>
-              {used} of {limit} active cases
+              {t("{{used}} of {{limit}} active cases", {
+                used: formatNumber(used),
+                limit: formatNumber(limit),
+              })}
             </p>
             <div className="progress-track">
               <div
@@ -278,7 +263,7 @@ export function Shell() {
               />
             </div>
             <Link to="/billing" onClick={() => setMobile(false)}>
-              Explore your plan
+              {t("Explore your plan")}
               <ArrowRight size={12} />
             </Link>
           </div>
@@ -290,13 +275,9 @@ export function Shell() {
             <Avatar name={data.profile.name} />
             <span>
               <strong>{data.profile.name}</strong>
-              <small>
-                {account === "advocate"
-                  ? "Advocate · Workspace owner"
-                  : "Personal · Workspace owner"}
-              </small>
+              <small>{t("Advocate · Workspace owner")}</small>
             </span>
-            <ChevronsUpDown size={13} />
+            <ChevronRight size={13} />
           </Link>
         </div>
       </aside>
@@ -306,37 +287,37 @@ export function Shell() {
             <button
               className="icon-button mobile-menu"
               ref={mobileMenuRef}
-              aria-label="Open navigation"
+              aria-label={t("Open navigation")}
               aria-expanded={mobile}
               onClick={() => setMobile(!mobile)}
             >
               <Menu size={20} />
             </button>
-            <Link to="/" className="mobile-brand" aria-label="Case Diary home">
+            <Link
+              to="/"
+              className="mobile-brand"
+              aria-label={t("Case Diary home")}
+            >
               <span className="mobile-brand-mark">
                 <Scale size={18} strokeWidth={1.8} />
               </span>
               <span className="mobile-brand-name">
-                Case Diary
-                <small>CLARITY. EVERY DAY.</small>
+                {t("Case Diary")}
+                <small>{t("CLARITY. EVERY DAY.")}</small>
               </span>
             </Link>
             <House size={14} />
-            <span>Workspace</span>
+            <span>{t("Workspace")}</span>
             <ChevronRight size={11} />
-            <strong>{page}</strong>
+            <strong>{t(page)}</strong>
           </div>
           <div className="topbar-right" ref={popupRef}>
-            <span
-              className="demo-badge"
-              title="Sample records. Changes stay in this tab and reset on refresh."
-            >
-              Demo workspace
-            </span>
+            <LanguageSwitcher />
+            <PersistenceStatus />
             <span className="topbar-divider" />
             <div className="popover-anchor">
               <button
-                aria-label="Notifications"
+                aria-label={t("Notifications")}
                 aria-expanded={menu === "notifications"}
                 className="icon-button notification-button"
                 onClick={() =>
@@ -347,18 +328,21 @@ export function Shell() {
               </button>
               {menu === "notifications" && (
                 <div className="popover">
-                  <div className="popover-title">Your activity</div>
+                  <div className="popover-title">{t("Your activity")}</div>
                   {data.activity.slice(0, 3).map((a) => (
                     <Link to="/cases" key={a.id} onClick={() => setMenu(null)}>
                       <span>
                         <strong>{a.text}</strong>
-                        <small>{a.date} · Sample activity</small>
+                        <small>
+                          {formatDate(a.date)}
+                          {t("\u00B7 Sample activity")}
+                        </small>
                       </span>
                     </Link>
                   ))}
                   <div className="separator" />
                   <Link to="/settings" onClick={() => setMenu(null)}>
-                    Notification preferences
+                    {t("Notification preferences")}
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -367,7 +351,7 @@ export function Shell() {
             <div className="popover-anchor">
               <button
                 className="account-button"
-                aria-label="Account and workspace menu"
+                aria-label={t("Account menu")}
                 aria-expanded={menu === "account"}
                 onClick={() => setMenu(menu === "account" ? null : "account")}
               >
@@ -377,45 +361,27 @@ export function Shell() {
               {menu === "account" && (
                 <div className="popover account-popover">
                   <div className="popover-title">
-                    Explore both experiences
-                    <small>Separate sample workspaces</small>
+                    {data.profile.name}
+                    <small>{t("Advocate workspace")}</small>
                   </div>
-                  <button onClick={() => choose("advocate")}>
-                    <Scale size={18} />
-                    <span>
-                      Advocate / Law Chamber
-                      <small>Cases, hearings, and your legal team</small>
-                    </span>
-                  </button>
-                  <button onClick={() => choose("personal")}>
-                    <UserRound size={18} />
-                    <span>
-                      Common Person<small>Your personal and shared cases</small>
-                    </span>
-                  </button>
-                  <div className="separator" />
                   <Link to="/profile" onClick={() => setMenu(null)}>
                     <UserRound size={15} />
-                    My profile
+                    {t("Advocate Profile")}
                   </Link>
                   <Link to="/welcome" onClick={() => setMenu(null)}>
                     <Globe size={15} />
-                    Visit public website
+                    {t("Visit public website")}
                   </Link>
                   <Link to="/signin" onClick={() => setMenu(null)}>
                     <LogOut size={15} />
-                    Leave demo
+                    {t("Leave demo")}
                   </Link>
                 </div>
               )}
             </div>
           </div>
         </header>
-        <main
-          className="content"
-          id="main-content"
-          key={`${account}-${location.pathname}`}
-        >
+        <main className="content" id="main-content" key={location.pathname}>
           <SectionGuide />
           <ViewErrorBoundary>
             <Outlet />

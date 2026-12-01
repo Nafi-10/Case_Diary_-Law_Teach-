@@ -1,5 +1,10 @@
 import type { AccountType, CaseRecord, Plan, Profile } from "./types";
 import { toDhakaDate } from "./data/dates";
+import {
+  documentFormat,
+  maxDocumentBytes,
+  mediaType,
+} from "./data/documentFormats";
 export function actionHighlight(done: boolean, due: string, today: string) {
   if (done) return { tone: "active", label: "Completed" };
   if (!due) return { tone: "archived", label: "No date" };
@@ -48,11 +53,25 @@ export function countOwnedActiveCases(cases: CaseRecord[], excludeId?: string) {
       ["Active", "Pending"].includes(c.status),
   ).length;
 }
-export function validateDocuments(files: { name: string; size: number }[]) {
-  if (files.some((f) => f.size > 10 * 1024 * 1024))
+export function validateDocuments(
+  files: { name: string; size: number; type?: string }[],
+) {
+  if (files.some((file) => file.size > maxDocumentBytes))
     return "Each file must be 10 MB or smaller. Please choose a smaller file.";
-  if (files.some((f) => !/\.(pdf|docx?|png|jpe?g|txt)$/i.test(f.name)))
-    return "Choose PDF, Word, JPG, PNG, or TXT files.";
+  for (const file of files) {
+    const format = documentFormat(file.name);
+    if (!format) return "Choose PDF, Word, JPG, PNG, or TXT files.";
+    const type = mediaType(file.type ?? "");
+    // Some devices only identify a generic binary or the ZIP container of a Word file.
+    if (
+      !type ||
+      type === "application/octet-stream" ||
+      (type === "application/zip" && format.extensions.includes("docx"))
+    )
+      continue;
+    if (type !== format.mime)
+      return "The file type does not match its extension. Check the file and try again.";
+  }
   return "";
 }
 export function csvCell(value: string) {
@@ -64,15 +83,8 @@ export const PLANS: Record<AccountType, Plan[]> = {
     { name: "Free", price: 0, users: 1, cases: 1, bonus: 3 },
     { name: "Starter", price: 499, users: 1, cases: 30, bonus: 50 },
     { name: "Plus", price: 999, users: 3, cases: 150, recommended: true },
-    { name: "Pro", price: 1999, users: 6, cases: 500 },
-    { name: "Max", price: 3499, users: 10, cases: 2000 },
-  ],
-  personal: [
-    { name: "Free", price: 0, users: 1, cases: 2 },
-    { name: "Personal", price: 199, users: 1, cases: 10 },
-    { name: "Family", price: 499, users: 3, cases: 30, recommended: true },
-    { name: "Community Pro", price: 999, users: 6, cases: 100 },
-    { name: "Community Max", price: 1499, users: 10, cases: 300 },
+    { name: "Pro", price: 1499, users: 5, cases: 500 },
+    { name: "Max", price: 2499, users: 10, cases: 2000 },
   ],
 };
 export function filterCases(

@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Scale, Sparkles } from "lucide-react";
-
 export function StartupScreen() {
+  const { t } = useTranslation("common");
   return (
     <main className="startup-screen" role="status" aria-live="polite">
       <div className="startup-glow startup-glow--left" aria-hidden="true" />
@@ -11,15 +12,15 @@ export function StartupScreen() {
           <Scale size={34} strokeWidth={1.5} />
           <Sparkles className="startup-sparkle" size={16} />
         </div>
-        <h1>Case Diary</h1>
-        <p className="startup-tagline">Clarity. Every day.</p>
+        <h1>{t("Case Diary")}</h1>
+        <p className="startup-tagline">{t("Clarity. Every day.")}</p>
         <p className="startup-credit">
-          This project is a product of{" "}
+          {t("This project is a product of")}{" "}
           <a href="https://thelegaldoors.com/" target="_blank" rel="noreferrer">
-            thelegaldoors.com
+            {t("thelegaldoors.com")}
           </a>
         </p>
-        <p className="startup-message">Preparing your workspace</p>
+        <p className="startup-message">{t("Preparing your workspace")}</p>
         <div className="startup-progress" aria-hidden="true">
           <span />
         </div>

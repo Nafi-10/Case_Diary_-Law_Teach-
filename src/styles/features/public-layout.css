@@ -1,0 +1,200 @@
+.public-site {
+  background: var(--color-public-canvas);
+}
+.public-header {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 27px 6%;
+  gap: 35px;
+}
+.public-header .brand-word small {
+  display: none;
+}
+.public-header .brand {
+  font-size: var(--text-heading-sm);
+}
+.public-header nav {
+  display: flex;
+  gap: 30px;
+  font-size: var(--text-sm);
+  color: #6c7a63;
+}
+.public-header nav a:hover {
+  color: var(--color-brand);
+}
+.public-signin {
+  font-size: var(--text-sm);
+  color: #36512e;
+  margin-right: 15px;
+}
+.public-menu {
+  display: none;
+}
+.public-section {
+  max-width: 1270px;
+  margin: 0 auto;
+  padding: 85px 6%;
+  scroll-margin-top: 30px;
+}
+.public-footer {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 60px 6% 25px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.3fr;
+  gap: 30px;
+}
+.public-footer .brand {
+  font-size: var(--text-3xl);
+}
+.public-footer .brand-word small {
+  display: none;
+}
+.public-footer p {
+  font-size: var(--text-2xs);
+  color: #94a087;
+  line-height: 1.9;
+  margin-top: 17px;
+}
+.public-footer h3 {
+  font-size: 8px;
+  letter-spacing: 1.6px;
+  color: #849773;
+  margin-bottom: 21px;
+}
+.public-footer > div > a:not(:first-child),
+.public-footer > div > h3 ~ a {
+  display: block;
+  font-size: var(--text-2xs);
+  color: #738568;
+  margin-top: 13px;
+}
+.public-footer .footer-bottom {
+  grid-column: 1/-1;
+  border-top: 1px solid #e1e8d7;
+  margin-top: var(--space-5);
+  padding-top: 23px;
+  font-size: 8px;
+  color: #a0aa95;
+  display: flex;
+  justify-content: space-between;
+}
+.public-pricing {
+  max-width: 1430px;
+  padding-top: 65px;
+}
+@media (max-width: 1100px) {
+  .public-header nav {
+    gap: 22px;
+    font-size: var(--text-xs);
+  }
+  .public-header {
+    gap: var(--space-5);
+  }
+  .public-header .button {
+    font-size: var(--text-2xs);
+    padding: 10px 13px;
+  }
+  .public-signin {
+    font-size: var(--text-xs);
+    margin: 0;
+  }
+  .public-footer {
+    gap: 22px;
+  }
+}
+@media (max-width: 800px) {
+  .public-header {
+    padding: var(--space-6) 5%;
+  }
+  .public-header nav {
+    display: none;
+  }
+  .public-section {
+    padding: 65px 7%;
+  }
+  .public-footer {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+  .public-footer > div:nth-child(4) {
+    display: none;
+  }
+  .public-menu {
+    display: inline-flex;
+  }
+  .public-header nav.visible {
+    display: flex;
+    position: absolute;
+    top: 85px;
+    left: 5%;
+    right: 5%;
+    z-index: 50;
+    background: var(--color-surface);
+    border: 1px solid #dce6d0;
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    justify-content: space-around;
+    box-shadow: 0 10px 25px #28471b10;
+  }
+}
+@media (max-width: 640px) {
+  .public-header {
+    padding: 22px var(--space-5);
+    gap: 10px;
+  }
+  .public-header .brand {
+    font-size: var(--text-3xl);
+    gap: var(--space-2);
+  }
+  .public-header .brand-mark {
+    width: 31px;
+    height: 33px;
+    border-radius: var(--radius-button);
+  }
+  .public-header .brand-mark svg {
+    width: 22px;
+  }
+  .public-header .public-signin {
+    display: none;
+  }
+  .public-header .button {
+    font-size: var(--text-micro);
+    padding: 10px;
+  }
+  .public-header .button svg {
+    display: none;
+  }
+  .public-header .header-actions {
+    gap: var(--space-1);
+    flex-wrap: nowrap;
+  }
+  .public-section {
+    padding: 55px var(--space-6);
+  }
+  .public-footer {
+    grid-template-columns: 1fr 1fr;
+    padding: var(--space-10) var(--space-6) 22px;
+    gap: 30px;
+  }
+  .public-footer > div:first-child {
+    grid-column: 1/-1;
+  }
+  .public-footer > div:first-child p {
+    margin-top: var(--space-3);
+  }
+  .public-footer .footer-bottom {
+    font-size: 7px;
+    gap: var(--space-5);
+    line-height: 1.8;
+    align-items: flex-start;
+  }
+  .public-footer .footer-bottom span {
+    flex: 1;
+  }
+  .public-footer .footer-bottom span:last-child {
+    text-align: right;
+  }
+}

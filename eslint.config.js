@@ -4,7 +4,16 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 export default tseslint.config(
-  { ignores: ["dist"] },
+  {
+    ignores: [
+      "dist/**",
+      "tmp/**",
+      "deliverables/**",
+      "playwright-report/**",
+      "test-results/**",
+      "coverage/**",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -14,5 +23,19 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": "off",
     },
+  },
+  {
+    files: ["*.config.ts", "tests/**/*.ts"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: [
+      "scripts/**/*.mjs",
+      "database/**/*.mjs",
+      "tooling/**/*.mjs",
+      "eslint.config.js",
+    ],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
   },
 );

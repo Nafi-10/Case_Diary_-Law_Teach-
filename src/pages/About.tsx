@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -87,40 +88,43 @@ const principles = [
 ];
 
 export function About() {
+  const { t } = useTranslation("about");
   return (
     <div className="about-page">
       <PageHeader
-        eyebrow="THE STORY BEHIND YOUR WORKSPACE"
-        title="About Case Diary"
-        description="Made for the details that matter. Built with Bangladesh in mind."
+        eyebrow={t("THE STORY BEHIND YOUR WORKSPACE")}
+        title={t("About Case Diary")}
+        description={t(
+          "Made for the details that matter. Built with Bangladesh in mind.",
+        )}
       />
 
       <section className="about-hero" aria-labelledby="about-headline">
         <div className="about-hero-copy">
           <span className="about-brand-note">
-            <Scale size={15} /> A product of The Legal Doors
+            <Scale size={15} /> {t("A product of The Legal Doors")}
           </span>
           <h2 id="about-headline">
-            Every case.
+            {t("Every case.")}
             <br />
-            <em>Clearly organized.</em>
+            <em>{t("Clearly organized.")}</em>
           </h2>
           <p>
-            Case Diary brings case details, hearing dates, chronological updates
-            and related documents into one considered workspace—for advocates,
-            law chambers, individuals and families.
+            {t(
+              "Case Diary brings case details, hearing dates, chronological updates and related documents into one considered workspace for advocates and law chambers.",
+            )}
           </p>
           <div className="about-actions">
             <Link to="/cases" className="button primary">
-              Open my cases <ArrowRight size={15} />
+              {t("Open my cases")} <ArrowRight size={15} />
             </Link>
             <a href="#about-tools" className="button secondary">
-              Explore the tools
+              {t("Explore the tools")}
             </a>
           </div>
           <span className="about-hero-caption">
-            <MapPin size={13} /> Designed around everyday legal casework in
-            Bangladesh
+            <MapPin size={13} />{" "}
+            {t("Designed around everyday legal casework in Bangladesh")}
           </span>
         </div>
         <div className="about-story-card">
@@ -129,8 +133,8 @@ export function About() {
               <Scale size={27} />
             </span>
             <div>
-              <small>A CLEARER CASE JOURNEY</small>
-              <h3>Keep the whole story in view.</h3>
+              <small>{t("A CLEARER CASE JOURNEY")}</small>
+              <h3>{t("Keep the whole story in view.")}</h3>
             </div>
           </div>
           <ol className="about-journey">
@@ -139,8 +143,8 @@ export function About() {
                 <FileText size={18} />
               </span>
               <div>
-                <strong>Bring the details together</strong>
-                <p>Parties, court, case number and documents.</p>
+                <strong>{t("Bring the details together")}</strong>
+                <p>{t("Parties, court, case number and documents.")}</p>
               </div>
             </li>
             <li>
@@ -148,8 +152,8 @@ export function About() {
                 <History size={18} />
               </span>
               <div>
-                <strong>Preserve each update</strong>
-                <p>A chronological record of hearings and notes.</p>
+                <strong>{t("Preserve each update")}</strong>
+                <p>{t("A chronological record of hearings and notes.")}</p>
               </div>
             </li>
             <li>
@@ -157,22 +161,22 @@ export function About() {
                 <CalendarDays size={18} />
               </span>
               <div>
-                <strong>Prepare for what comes next</strong>
-                <p>The next hearing, reminder and follow-up.</p>
+                <strong>{t("Prepare for what comes next")}</strong>
+                <p>{t("The next hearing, reminder and follow-up.")}</p>
               </div>
             </li>
           </ol>
           <div className="about-story-foot">
-            <Check size={15} /> Less searching. More clarity.
+            <Check size={15} /> {t("Less searching. More clarity.")}
           </div>
         </div>
       </section>
 
-      <nav className="about-section-nav" aria-label="About page sections">
-        <a href="#about-purpose">Our purpose</a>
-        <a href="#about-people">Who it’s for</a>
-        <a href="#about-tools">Everyday tools</a>
-        <a href="#about-principles">Our principles</a>
+      <nav className="about-section-nav" aria-label={t("About page sections")}>
+        <a href="#about-purpose">{t("Our purpose")}</a>
+        <a href="#about-people">{t("Who it’s for")}</a>
+        <a href="#about-tools">{t("Everyday tools")}</a>
+        <a href="#about-principles">{t("Our principles")}</a>
         <a href="#about-parent">The Legal Doors</a>
       </nav>
 
@@ -182,36 +186,40 @@ export function About() {
         aria-labelledby="purpose-heading"
       >
         <div>
-          <div className="eyebrow">WHY WE EXIST</div>
+          <div className="eyebrow">{t("WHY WE EXIST")}</div>
           <h2 id="purpose-heading">
-            A little less scattered.
-            <br />A lot more understandable.
+            {t("A little less scattered.")}
+            <br />
+            {t("A lot more understandable.")}
           </h2>
           <p>
-            Legal matters bring together dates, documents, people and ongoing
-            updates. When those details live across notebooks, messages and
-            separate files, following a case takes more effort than it should.
+            {t(
+              "Legal matters bring together dates, documents, people and ongoing updates. When those details live across notebooks, messages and separate files, following a case takes more effort than it should.",
+            )}
           </p>
           <p>
-            Case Diary gives that information a clear home, helping people find
-            what they need and keep a record they can follow.
+            {t(
+              "Case Diary gives that information a clear home, helping people find what they need and keep a record they can follow.",
+            )}
           </p>
         </div>
         <div className="about-purpose-notes">
           <article>
-            <span>01 / OUR MISSION</span>
-            <h3>Make case information easier to manage.</h3>
+            <span>{t("01 / OUR MISSION")}</span>
+            <h3>{t("Make case information easier to manage.")}</h3>
             <p>
-              A clear, accessible and responsible digital workspace for
-              organizing, following and managing legal case information.
+              {t(
+                "A clear, accessible and responsible digital workspace for organizing, following and managing legal case information.",
+              )}
             </p>
           </article>
           <article>
-            <span>02 / OUR VISION</span>
-            <h3>A trusted companion for Bangladesh.</h3>
+            <span>{t("02 / OUR VISION")}</span>
+            <h3>{t("A trusted companion for Bangladesh.")}</h3>
             <p>
-              Help advocates and the public follow their legal matters with
-              greater clarity and confidence.
+              {t(
+                "Help advocates and law chambers manage their casework with greater clarity and confidence.",
+              )}
             </p>
           </article>
         </div>
@@ -220,12 +228,17 @@ export function About() {
       <section id="about-people" aria-labelledby="people-heading">
         <div className="about-section-heading">
           <div>
-            <div className="eyebrow">TWO AUDIENCES. ONE CLEAR PURPOSE.</div>
-            <h2 id="people-heading">Designed around the way you work.</h2>
+            <div className="eyebrow">
+              {t("BUILT FOR ADVOCATES & LAW CHAMBERS")}
+            </div>
+            <h2 id="people-heading">
+              {t("Designed around the way you work.")}
+            </h2>
           </div>
           <p>
-            Professional casework and personal matters deserve an experience
-            that feels right for each.
+            {t(
+              "A focused workspace for independent practice and the daily work of a law chamber.",
+            )}
           </p>
         </div>
         <div className="about-audiences">
@@ -233,47 +246,24 @@ export function About() {
             <span className="about-audience-icon">
               <Scale size={24} />
             </span>
-            <h3>Advocates & law chambers</h3>
+            <h3>{t("Advocates & law chambers")}</h3>
             <p>
-              For independent advocates, junior advocates, chamber owners and
-              the people supporting their daily work.
+              {t(
+                "For independent advocates, junior advocates, chamber owners and the people supporting their daily work.",
+              )}
             </p>
             <ul>
               <li>
                 <Check />
-                Organize case records and hearing history
+                {t("Organize case records and hearing history")}
               </li>
               <li>
                 <Check />
-                Plan follow-ups and keep documents close
+                {t("Plan follow-ups and keep documents close")}
               </li>
               <li>
                 <Check />
-                Review team roles and case assignments
-              </li>
-            </ul>
-          </article>
-          <article className="about-audience personal">
-            <span className="about-audience-icon">
-              <Users size={24} />
-            </span>
-            <h3>Common people & families</h3>
-            <p>
-              For individuals and families who want an approachable way to keep
-              track of their own legal matters.
-            </p>
-            <ul>
-              <li>
-                <Check />
-                Keep important case details in one place
-              </li>
-              <li>
-                <Check />
-                Follow dates, notes and related documents
-              </li>
-              <li>
-                <Check />
-                Understand what is shared and with whom
+                {t("Review team roles and case assignments")}
               </li>
             </ul>
           </article>
@@ -283,10 +273,14 @@ export function About() {
       <section id="about-tools" aria-labelledby="tools-heading">
         <div className="about-section-heading">
           <div>
-            <div className="eyebrow">PRACTICAL BY DESIGN</div>
-            <h2 id="tools-heading">The everyday essentials, connected.</h2>
+            <div className="eyebrow">{t("PRACTICAL BY DESIGN")}</div>
+            <h2 id="tools-heading">
+              {t("The everyday essentials, connected.")}
+            </h2>
           </div>
-          <span className="about-preview-label">Explore the current demo</span>
+          <span className="about-preview-label">
+            {t("Explore the current demo")}
+          </span>
         </div>
         <div className="about-tools-grid">
           {tools.map(({ icon: Icon, title, text, to, action }) => (
@@ -294,13 +288,13 @@ export function About() {
               to={to}
               className="about-tool"
               key={title}
-              aria-label={action}
+              aria-label={t(action)}
             >
               <Icon size={23} />
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <h3>{t(title)}</h3>
+              <p>{t(text)}</p>
               <span>
-                {action}
+                {t(action)}
                 <ArrowRight size={14} />
               </span>
             </Link>
@@ -315,9 +309,9 @@ export function About() {
       >
         <div className="about-section-heading">
           <div>
-            <div className="eyebrow">WHAT GUIDES US</div>
+            <div className="eyebrow">{t("WHAT GUIDES US")}</div>
             <h2 id="principles-heading">
-              Useful technology. Considered choices.
+              {t("Useful technology. Considered choices.")}
             </h2>
           </div>
         </div>
@@ -325,8 +319,8 @@ export function About() {
           {principles.map(({ icon: Icon, title, text }) => (
             <article key={title}>
               <Icon size={22} />
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <h3>{t(title)}</h3>
+              <p>{t(text)}</p>
             </article>
           ))}
         </div>
@@ -341,7 +335,7 @@ export function About() {
           <div className="about-founder-frame">
             <img
               src="/images/advocate-md-masum-billah.png"
-              alt="Advocate Md. Masum Billah, founder of The Legal Doors"
+              alt={t("Advocate Md. Masum Billah, founder of The Legal Doors")}
               width="450"
               height="676"
               loading="lazy"
@@ -350,26 +344,26 @@ export function About() {
           <figcaption>
             <span>THE LEGAL DOORS</span>
             <strong>Advocate Md. Masum Billah</strong>
-            <small>Founder · Khulna, Bangladesh</small>
+            <small>{t("Founder · Khulna, Bangladesh")}</small>
           </figcaption>
         </figure>
         <div className="about-parent-copy">
-          <div className="eyebrow">OUR LEGAL-SERVICES ROOTS</div>
-          <h2 id="parent-heading">A product of The Legal Doors.</h2>
+          <div className="eyebrow">{t("OUR LEGAL-SERVICES ROOTS")}</div>
+          <h2 id="parent-heading">{t("A product of The Legal Doors.")}</h2>
           <p>
-            Based in Khulna, Bangladesh, and founded by Advocate Md. Masum
-            Billah, The Legal Doors brings a legal-services perspective to Case
-            Diary’s practical approach to organizing case information.
+            {t(
+              "Based in Khulna, Bangladesh, and founded by Advocate Md. Masum Billah, The Legal Doors brings a legal-services perspective to Case Diary’s practical approach to organizing case information.",
+            )}
           </p>
           <span>
-            <MapPin size={14} /> Khulna, Bangladesh
+            <MapPin size={14} /> {t("Khulna, Bangladesh")}
           </span>
           <div className="about-parent-purpose">
             <Scale size={24} />
             <p>
-              Legal experience informs the purpose.
+              {t("Legal experience informs the purpose.")}
               <br />
-              <strong>Everyday clarity guides the design.</strong>
+              <strong>{t("Everyday clarity guides the design.")}</strong>
             </p>
           </div>
           <a
@@ -378,81 +372,78 @@ export function About() {
             rel="noopener noreferrer"
             className="button"
           >
-            Meet The Legal Doors <ExternalLink size={14} />
-            <span className="sr-only"> (opens in a new tab)</span>
+            {t("Meet The Legal Doors")} <ExternalLink size={14} />
+            <span className="sr-only"> {t("(opens in a new tab)")}</span>
           </a>
         </div>
       </section>
 
       <section className="about-questions" aria-labelledby="questions-heading">
         <div>
-          <div className="eyebrow">GOOD TO KNOW</div>
+          <div className="eyebrow">{t("GOOD TO KNOW")}</div>
           <h2 id="questions-heading">
-            A clear understanding,
+            {t("A clear understanding,")}
             <br />
-            from the start.
+            {t("from the start.")}
           </h2>
           <p>
-            Case Diary supports organization and preparation. Important dates
-            and procedural information should still be checked with your legal
-            professional or an official source.
+            {t(
+              "Case Diary supports organization and preparation. Check important dates and procedural information against official court records and sources.",
+            )}
           </p>
           <Link to="/help" className="text-link">
-            Visit Help & Support <ArrowRight size={14} />
+            {t("Visit Help & Support")} <ArrowRight size={14} />
           </Link>
         </div>
         <div className="about-faqs">
           <details>
             <summary>
-              Does Case Diary provide legal advice?
+              {t("Does Case Diary provide legal advice?")}
               <ChevronDown size={16} />
             </summary>
             <p>
-              Case Diary is a case-organization tool. Using it does not create
-              an advocate-client relationship with The Legal Doors, provide
-              legal representation or replace professional legal advice or
-              official court records. The product is not presented as court- or
-              government-endorsed.
+              {t(
+                "Case Diary is a case-organization tool. Using it does not create an advocate-client relationship with The Legal Doors, provide legal representation or replace professional legal advice or official court records. The product is not presented as court- or government-endorsed.",
+              )}
             </p>
           </details>
           <details>
             <summary>
-              What is available in this demo?
+              {t("What is available in this demo?")}
               <ChevronDown size={16} />
             </summary>
             <p>
-              You can explore sample cases, hearing history, calendars,
-              reminders, documents, reports and plan selection. Changes stay in
-              browser memory and reset on refresh. Real sign-in, external
-              notifications, shared access and payments are not connected. Use
-              sample information only.
+              {t(
+                "You can explore sample cases, hearing history, calendars, reminders, documents, reports and plan selection. Records and uploaded documents save in IndexedDB on this device when browser storage is available. There is no server backup or cross-device sync, and your browser can clear the data. Check the storage status before leaving. Real sign-in, external notifications, shared access and payments are not connected. Use sample information only.",
+              )}
             </p>
           </details>
           <details>
             <summary>
-              How is collaboration intended to work?
+              {t("How is collaboration intended to work?")}
               <ChevronDown size={16} />
             </summary>
             <p>
-              The product model uses individual accounts and permissions for a
-              workspace or a specific case. Sharing one case should not expose
-              unrelated cases. This demo previews roles and local invitation
-              drafts; live sharing and enforced access controls require the
-              connected service.
+              {t(
+                "The product model uses individual accounts and permissions for a workspace or a specific case. Sharing one case should not expose unrelated cases. This demo previews roles and local invitation drafts; live sharing and enforced access controls require the connected service.",
+              )}
             </p>
           </details>
           <details>
             <summary>
-              Where can I find plans and product information?
+              {t("Where can I find plans and product information?")}
               <ChevronDown size={16} />
             </summary>
             <p>
-              Explore <Link to="/billing">Subscription & Billing</Link> for the
-              current demo plans, or read the{" "}
-              <Link to="/privacy">privacy notice</Link> and{" "}
-              <Link to="/terms">terms preview</Link>. Product-support contact
-              details are not yet published; The Legal Doors link is for the
-              parent firm’s information.
+              <Trans
+                t={t}
+                i18nKey="Explore <billing>Subscription & Billing</billing> for the current demo plans, or read the <privacy>privacy notice</privacy> and <terms>terms preview</terms>. Product-support contact details are not yet published; The Legal Doors link is for the parent firm’s information."
+                components={{
+                  billing: <Link to="/billing" />,
+                  privacy: <Link to="/privacy" />,
+                  terms: <Link to="/terms" />,
+                }}
+              />
             </p>
           </details>
         </div>
@@ -460,11 +451,11 @@ export function About() {
       <footer className="about-closing">
         <span>
           <Scale size={17} />
-          <strong>Case Diary</strong>
-          <span>Clarity. Every day.</span>
+          <strong>{t("Case Diary")}</strong>
+          <span>{t("Clarity. Every day.")}</span>
         </span>
         <Link to="/cases">
-          Back to your cases <ArrowRight size={15} />
+          {t("Back to your cases")} <ArrowRight size={15} />
         </Link>
       </footer>
     </div>

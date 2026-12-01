@@ -1,0 +1,435 @@
+%% Table definitions: migrations 0002-0004. Product scope updated 2026-12-01 by 0007-0008.
+%% Active tenants: Advocate only. Historical personal records retained; Pro/Max v2 staff pricing appended.
+%% Client message contacts without staff membership remain a future schema addition.
+%% Composite FK labels show local column names; every database column and FK is included.
+erDiagram
+    users {
+        uuid id PK
+        text auth_provider
+        text auth_subject
+        text email
+        timestamptz email_verified_at "nullable"
+        text display_name
+        text phone "nullable"
+        text status
+        text locale
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    user_preferences {
+        uuid user_id PK, FK
+        text timezone
+        jsonb notification_preferences
+    }
+    advocate_profiles {
+        uuid user_id PK, FK
+        text enrollment "nullable"
+        text association "nullable"
+        text location "nullable"
+        text verification
+        boolean bonus_eligible
+    }
+    profile_assets {
+        uuid id PK
+        uuid user_id FK
+        text kind
+        text object_key UK
+        text mime
+        bigint size_bytes
+        bytea sha256
+        text scan_status
+        timestamptz created_at
+    }
+    workspaces {
+        uuid id PK
+        text name
+        text kind
+        text timezone
+        text status
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at "nullable"
+    }
+    workspace_memberships {
+        uuid workspace_id PK, FK
+        uuid user_id PK, FK
+        text role
+        text case_scope
+        text status
+        timestamptz created_at
+    }
+    invitations {
+        uuid workspace_id PK, FK
+        uuid id PK
+        text email
+        text role
+        text case_scope
+        bytea token_hash UK
+        timestamptz expires_at
+        timestamptz accepted_at "nullable"
+        timestamptz revoked_at "nullable"
+        uuid invited_by FK
+        timestamptz created_at
+    }
+    courts {
+        uuid id PK
+        text code UK
+        text district
+        boolean active
+    }
+    court_translations {
+        uuid court_id PK, FK
+        text locale PK
+        text name
+    }
+    parties {
+        uuid workspace_id PK, FK
+        uuid id PK
+        text display_name
+        text kind
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at "nullable"
+    }
+    party_contacts {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid party_id FK
+        text kind
+        text value
+    }
+    cases {
+        uuid workspace_id PK, FK
+        uuid id PK
+        text case_number
+        text normalized_case_number "nullable"
+        uuid court_id FK "nullable"
+        text case_type
+        date filing_date "nullable"
+        text status
+        text title
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at "nullable"
+        bigint version
+    }
+    case_parties {
+        uuid workspace_id PK, FK
+        uuid case_id PK, FK
+        uuid party_id PK, FK
+        text role PK
+        text name_snapshot
+    }
+    case_assignments {
+        uuid workspace_id PK, FK
+        uuid case_id PK, FK
+        uuid user_id PK, FK
+        text access_level
+        uuid assigned_by FK
+        timestamptz created_at
+    }
+    invitation_cases {
+        uuid workspace_id PK, FK
+        uuid invitation_id PK, FK
+        uuid case_id PK, FK
+    }
+    case_access_grants {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK
+        uuid grantee_workspace_id FK
+        uuid grantee_user_id FK
+        text permission
+        boolean can_download
+        timestamptz expires_at "nullable"
+        timestamptz revoked_at "nullable"
+        uuid granted_by FK
+        timestamptz created_at
+    }
+    hearings {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK
+        date hearing_date
+        time hearing_time "nullable"
+        text timezone
+        text proceeding
+        text outcome "nullable"
+        text status
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    case_notes {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK
+        text body
+        text visibility
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    case_status_events {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK
+        text from_status "nullable"
+        text to_status
+        uuid actor_id FK "nullable"
+        timestamptz occurred_at
+    }
+    tasks {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK "nullable"
+        uuid assignee_user_id FK "nullable"
+        text title
+        text description
+        text priority
+        date due_date "nullable"
+        text status
+        timestamptz completed_at "nullable"
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    reminders {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK "nullable"
+        uuid user_id FK
+        text title
+        timestamptz scheduled_at
+        text status
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    documents {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK "nullable"
+        text title
+        text category
+        text visibility
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at "nullable"
+        bigint version
+    }
+    document_versions {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid document_id FK
+        integer version_number
+        text object_key UK
+        bigint size_bytes
+        text mime
+        bytea sha256
+        text scan_status
+        uuid uploaded_by FK
+        timestamptz created_at
+    }
+    plans {
+        uuid id PK
+        text code UK
+        text kind
+        text name
+        boolean active
+    }
+    plan_versions {
+        uuid id PK
+        uuid plan_id FK
+        integer version
+        text currency
+        bigint price_minor
+        integer active_case_limit
+        integer member_limit
+        integer bonus_case_limit "nullable"
+        timestamptz created_at
+    }
+    workspace_entitlements {
+        uuid workspace_id PK, FK
+        uuid plan_version_id FK
+        integer active_case_limit
+        integer member_limit
+        timestamptz updated_at
+    }
+    subscriptions {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid plan_version_id FK
+        text status
+        text provider
+        text provider_subscription_id "nullable"
+        timestamptz current_period_start "nullable"
+        timestamptz current_period_end "nullable"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    invoices {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid subscription_id FK "nullable"
+        text number
+        bigint amount_minor
+        text currency
+        text status
+        timestamptz issued_at "nullable"
+        timestamptz due_at "nullable"
+        timestamptz paid_at "nullable"
+    }
+    payment_events {
+        uuid workspace_id PK, FK
+        uuid id PK
+        text provider
+        text provider_event_id
+        text event_type
+        jsonb payload
+        timestamptz received_at
+        timestamptz processed_at "nullable"
+        text status
+    }
+    notification_deliveries {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid user_id FK
+        uuid reminder_id FK "nullable"
+        text channel
+        jsonb payload
+        text status
+        integer attempt_count
+        timestamptz next_attempt_at
+        timestamptz sent_at "nullable"
+        timestamptz created_at
+        text dedupe_key
+    }
+    outbox_events {
+        uuid workspace_id PK, FK
+        uuid id PK
+        text aggregate_type
+        uuid aggregate_id
+        text event_type
+        jsonb payload
+        text dedupe_key
+        text status
+        integer attempt_count
+        timestamptz available_at
+        timestamptz locked_at "nullable"
+        timestamptz created_at
+        timestamptz processed_at "nullable"
+    }
+    audit_events {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid actor_id FK "nullable"
+        text action
+        text entity_table
+        uuid entity_id "nullable"
+        jsonb metadata
+        timestamptz occurred_at
+    }
+    retention_policies {
+        uuid workspace_id PK, FK
+        text resource_type PK
+        integer retention_days "nullable"
+        integer grace_days
+        timestamptz updated_at
+    }
+    legal_holds {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK "nullable"
+        text reason
+        uuid placed_by FK
+        timestamptz placed_at
+        timestamptz released_at "nullable"
+        uuid released_by FK "nullable"
+    }
+    deletion_requests {
+        uuid workspace_id PK, FK
+        uuid id PK
+        uuid case_id FK "nullable"
+        uuid requested_by FK
+        text status
+        text reason
+        timestamptz requested_at
+        timestamptz eligible_after "nullable"
+        timestamptz completed_at "nullable"
+    }
+
+    users ||--o| user_preferences : "user_id"
+    users ||--o| advocate_profiles : "user_id"
+    users ||..o{ profile_assets : "user_id"
+    users ||..o{ workspaces : "created_by"
+    workspaces ||--o{ workspace_memberships : "workspace_id"
+    users ||--o{ workspace_memberships : "user_id"
+    workspaces ||--o{ invitations : "workspace_id"
+    users ||..o{ invitations : "invited_by"
+    courts ||--o{ court_translations : "court_id"
+    workspaces ||--o{ parties : "workspace_id"
+    users ||..o{ parties : "created_by"
+    parties ||..o{ party_contacts : "workspace_id, party_id"
+    workspaces ||--o{ party_contacts : "workspace_id"
+    workspaces ||--o{ cases : "workspace_id"
+    courts |o..o{ cases : "court_id"
+    users ||..o{ cases : "created_by"
+    cases ||--o{ case_parties : "workspace_id, case_id"
+    parties ||--o{ case_parties : "workspace_id, party_id"
+    cases ||--o{ case_assignments : "workspace_id, case_id"
+    workspace_memberships ||--o{ case_assignments : "workspace_id, user_id"
+    users ||..o{ case_assignments : "assigned_by"
+    invitations ||--o{ invitation_cases : "workspace_id, invitation_id"
+    cases ||--o{ invitation_cases : "workspace_id, case_id"
+    cases ||..o{ case_access_grants : "workspace_id, case_id"
+    workspace_memberships ||..o{ case_access_grants : "grantee_workspace_id, grantee_user_id"
+    users ||..o{ case_access_grants : "granted_by"
+    cases ||..o{ hearings : "workspace_id, case_id"
+    users ||..o{ hearings : "created_by"
+    cases ||..o{ case_notes : "workspace_id, case_id"
+    users ||..o{ case_notes : "created_by"
+    cases ||..o{ case_status_events : "workspace_id, case_id"
+    users |o..o{ case_status_events : "actor_id"
+    cases |o..o{ tasks : "workspace_id, case_id"
+    workspace_memberships |o..o{ tasks : "workspace_id, assignee_user_id"
+    workspaces ||--o{ tasks : "workspace_id"
+    users ||..o{ tasks : "created_by"
+    cases |o..o{ reminders : "workspace_id, case_id"
+    workspace_memberships ||..o{ reminders : "workspace_id, user_id"
+    workspaces ||--o{ reminders : "workspace_id"
+    users ||..o{ reminders : "created_by"
+    cases |o..o{ documents : "workspace_id, case_id"
+    workspaces ||--o{ documents : "workspace_id"
+    users ||..o{ documents : "created_by"
+    documents ||..o{ document_versions : "workspace_id, document_id"
+    users ||..o{ document_versions : "uploaded_by"
+    plans ||..o{ plan_versions : "plan_id"
+    workspaces ||--o| workspace_entitlements : "workspace_id"
+    plan_versions ||..o{ workspace_entitlements : "plan_version_id"
+    workspaces ||--o{ subscriptions : "workspace_id"
+    plan_versions ||..o{ subscriptions : "plan_version_id"
+    subscriptions |o..o{ invoices : "workspace_id, subscription_id"
+    workspaces ||--o{ invoices : "workspace_id"
+    workspaces ||--o{ payment_events : "workspace_id"
+    workspace_memberships ||..o{ notification_deliveries : "workspace_id, user_id"
+    reminders |o..o{ notification_deliveries : "workspace_id, reminder_id"
+    workspaces ||--o{ notification_deliveries : "workspace_id"
+    workspaces ||--o{ outbox_events : "workspace_id"
+    workspaces ||--o{ audit_events : "workspace_id"
+    users |o..o{ audit_events : "actor_id"
+    workspaces ||--o{ retention_policies : "workspace_id"
+    cases |o..o{ legal_holds : "workspace_id, case_id"
+    workspaces ||--o{ legal_holds : "workspace_id"
+    users ||..o{ legal_holds : "placed_by"
+    users |o..o{ legal_holds : "released_by"
+    cases |o..o{ deletion_requests : "workspace_id, case_id"
+    workspaces ||--o{ deletion_requests : "workspace_id"
+    users ||..o{ deletion_requests : "requested_by"
